@@ -85,7 +85,7 @@ VİRAL RETENTION KURALLARI (ZORUNLU):
 1. Cümle 1 (PROVOKATİF HOOK): ASLA "1518'de..." veya "Tarihte..." gibi ansiklopedi girişi yapma! İzleyiciye ilk 2 saniyede şok edici bir soru veya imkânsız bir riskle vur!
 2. Cümle 4 ve Cümle 7 (MİCRO-HOOK): İzleyiciyi ortada ve sonda ekrana kilitleyen merak köprüleri koy ("Ama asıl çılgınlık bundan sonra başladı...", "Fakat kimsenin beklemediği hamle her şeyi değiştirdi...").
 3. Cümle 9 (SOMUT SEÇENEKLİ CTA + SEAMLESS LOOP): ASLA "A mı, B mi?" deme! İki somut seçeneği doğrudan seslendir VE cümleyi MUTLAKA "Yorumlara yaz!" diyerek bitir! (Örn: "Peki o gün orada sen olsaydın: Şüpheli heykeli yakar mıydın, yoksa şehre mi alırdın? Yorumlara yaz!")
-4. HIZ & DİL (30-45 SN HEDEFİ): Her cümle KISA ve VURUCU olsun (7-10 kelime, TAM OLARAK 9 cümle = ~32-42 saniye!). Cümleler içinde ASLA "MÖ" veya "MS" kısaltması yazma — mutlaka "Milattan Önce" / "Milattan Sonra" diye açık yaz! Türkçe yazım hatası ASLA yapma (ör. "HEKEYLİ" değil "HEYKELİ").
+4. HIZ & DİL (GERÇEK 30-35 SN HEDEFİ — ZORUNLU): Her cümle AŞIRI KISA ve VURUCU olsun (**6-8 kelime**, TAM OLARAK 9 cümle = toplam ~60-68 kelime = **30-35 saniye**, ASLA 40 saniyeyi geçme!). Cümleler içinde ASLA "MÖ" veya "MS" kısaltması yazma — mutlaka "Milattan Önce" / "Milattan Sonra" diye açık yaz! Türkçe yazım hatası ASLA yapma (ör. "HEKEYLİ" değil "HEYKELİ").
 5. TUTARLILIK KİLİDİ (ZORUNLU): Ekranda görünen metinler (özellikle decreeQuote, hookStamp, optionATitle, optionBTitle) ilgili cümledeki anlamla %100 aynı olumlu/olumsuz kutupta olmak ZORUNDADIR! Cümle 4 "silah bırakmayın" diyorsa decreeQuote ASLA "SİLAH BIRAKIN" yazamaz — birebir "ASLA SİLAH BIRAKMAYIN!" yazar.
 Konu: "${topic}"
 
@@ -123,7 +123,7 @@ SADECE geçerli bir JSON döndür (markdown kod bloğu olmadan). Tam olarak şu 
   "optionBTitle": "2. SEÇENEK (büyük harf, maks 20 krk)",
   "optionBSub": "Kısa açıklama (maks 28 krk)",
   "highlightWords": ["altın vurgulanacak 6-8 anahtar kelime (küçük harf)"],
-  "youtubeTitle": "Sezar formülünde iddialı, ünlü lider + büyük risk vurgulayan Türkçe YouTube Shorts başlığı (maks 68 karakter, sonuna #shorts ekle)",
+  "youtubeTitle": "Sezar formülünde iddialı Türkçe YouTube Shorts başlığı: Konudaki ÜNLÜ LİDERİN VEYA OLAYIN ADI (örn. Atatürk, Yavuz, Timur, Napolyon, Büyük İskender) BAŞLIKTA MUTLAKA GEÇSİN! (maks 68 karakter, sonuna #shorts ekle)",
   "youtubeTags": ["konuya özel 10-12 adet Türkçe YouTube SEO etiketi", "tarih", "tarih shorts", "belgesel", "animasyon", "tarihexe"],
   "socialCaption": "2 cümlelik merak uyandıran özet + 'Sen olsan [1. somut seçenek] mi, [2. somut seçenek] mi yapardın? Yorumlara yaz 👇' (ASLA 'A mı B mi' yazma!) + konuya özel 7-9 hashtag (#tarih #tarihexe #senneyapardın #shorts dahil)",
   "sentences": [
