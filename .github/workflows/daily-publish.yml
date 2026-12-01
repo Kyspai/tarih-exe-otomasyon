@@ -1,0 +1,67 @@
+name: tarih.exe Cloud Auto-Publish (19:17 TSİ Prime-Time)
+
+on:
+  schedule:
+    # 19:17 TSİ (UTC+3) = 16:17 UTC — Boş dakika cron, 19:25–19:30 TSİ yayında
+    - cron: '17 16 * * *'
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: 'Özel konu (boş bırakırsan kuyruktan sıradaki otomatik seçilir)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  generate-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install FFmpeg & Turkish-ready Serif/Sans Fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-liberation fonts-dejavu-core
+
+      - name: Install render dependencies
+        working-directory: render
+        run: npm install --no-audit --no-fund
+
+      - name: Generate 2D Vector Video & Publish to YouTube Shorts + Instagram Reels + Telegram
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          INSTAGRAM_ACCOUNT_ID: ${{ secrets.INSTAGRAM_ACCOUNT_ID }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
+          UPLOAD_POST_USER: ${{ secrets.UPLOAD_POST_USER }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_OWNER_ID: ${{ secrets.TELEGRAM_OWNER_ID }}
+          CHROME_PATH: /usr/bin/google-chrome
+          NODE_OPTIONS: --dns-result-order=ipv4first
+        run: |
+          if [ -n "${{ github.event.inputs.topic }}" ]; then
+            node render/auto-daily.mjs "${{ github.event.inputs.topic }}"
+          else
+            node render/auto-daily.mjs
+          fi
+
+      - name: Save updated topic queue back to repo
+        run: |
+          git config user.name "tarih-exe-bot"
+          git config user.email "bot@tarih.exe"
+          git add otomatik-konu-kuyrugu.json
+          [ -d render/pre-rendered ] && git add -A render/pre-rendered || true
+          git diff --staged --quiet || git commit -m "chore: advance queue and clean published reserve"
+          git push

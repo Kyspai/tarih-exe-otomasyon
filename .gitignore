@@ -1,0 +1,7 @@
+render/.env
+render/node_modules/
+render/tmp/
+render/tmp_pixel/
+render/tmp_vector/
+render/youtube-client-secret.json
+render/youtube-token.json

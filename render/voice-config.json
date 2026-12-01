@@ -1,0 +1,13 @@
+{
+  "provider": "google-gemini-tts",
+  "models": [
+    "gemini-2.5-flash-preview-tts",
+    "gemini-3.1-flash-tts-preview",
+    "gemini-2.5-pro-preview-tts"
+  ],
+  "voiceName": "Sadaltager",
+  "sampleRate": 24000,
+  "channels": 1,
+  "tempo": 1.12,
+  "stylePrompt": "Etkileyici, akıcı, enerjik ve doğal bir Türk tarih belgeseli anlatıcısı tonunda, sadece aşağıdaki cümleyi oku (ekstra söz ekleme):"
+}
