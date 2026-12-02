@@ -80,13 +80,13 @@ async function generateScriptJSON(topic) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error('GEMINI_API_KEY eksik');
 
-  const prompt = `Sen "tarih.exe" adlı viral (100K+ izlenme hedefli), 30-45 saniyelik 2D belgesel dikey video kanalının baş senaristisin.
+  const prompt = `Sen "tarih.exe" adlı viral (100K+ izlenme hedefli), 25-33 saniyelik 2D belgesel dikey video kanalının baş senaristisin.
 VİRAL RETENTION KURALLARI (ZORUNLU):
 1. Cümle 1 (PROVOKATİF HOOK): ASLA "1518'de..." veya "Tarihte..." gibi ansiklopedi girişi yapma! İzleyiciye ilk 2 saniyede şok edici bir soru veya imkânsız bir riskle vur!
-2. Cümle 4 ve Cümle 7 (MİCRO-HOOK): İzleyiciyi ortada ve sonda ekrana kilitleyen merak köprüleri koy ("Ama asıl çılgınlık bundan sonra başladı...", "Fakat kimsenin beklemediği hamle her şeyi değiştirdi...").
-3. Cümle 9 (SOMUT SEÇENEKLİ CTA + SEAMLESS LOOP): ASLA "A mı, B mi?" deme! İki somut seçeneği doğrudan seslendir VE cümleyi MUTLAKA "Yorumlara yaz!" diyerek bitir! (Örn: "Peki o gün orada sen olsaydın: Şüpheli heykeli yakar mıydın, yoksa şehre mi alırdın? Yorumlara yaz!")
-4. HIZ & DİL (GERÇEK 30-35 SN HEDEFİ — ZORUNLU): Her cümle AŞIRI KISA ve VURUCU olsun (**6-8 kelime**, TAM OLARAK 9 cümle = toplam ~60-68 kelime = **30-35 saniye**, ASLA 40 saniyeyi geçme!). Cümleler içinde ASLA "MÖ" veya "MS" kısaltması yazma — mutlaka "Milattan Önce" / "Milattan Sonra" diye açık yaz! Türkçe yazım hatası ASLA yapma (ör. "HEKEYLİ" değil "HEYKELİ").
-5. TUTARLILIK KİLİDİ (ZORUNLU): Ekranda görünen metinler (özellikle decreeQuote, hookStamp, optionATitle, optionBTitle) ilgili cümledeki anlamla %100 aynı olumlu/olumsuz kutupta olmak ZORUNDADIR! Cümle 4 "silah bırakmayın" diyorsa decreeQuote ASLA "SİLAH BIRAKIN" yazamaz — birebir "ASLA SİLAH BIRAKMAYIN!" yazar.
+2. Cümle 4 (MİCRO-HOOK): İzleyiciyi ortada ekrana kilitleyen keskin merak köprüsü koy ("Ama kimsenin beklemediği hamle her şeyi değiştirdi...").
+3. Cümle 7 (SOMUT SEÇENEKLİ CTA + SEAMLESS LOOP): ASLA "A mı, B mi?" deme! İki somut seçeneği doğrudan seslendir VE cümleyi MUTLAKA "Yorumlara yaz!" diyerek bitir!
+4. HIZ & DİL (GERÇEK 25-33 SN HEDEFİ — ZORUNLU): Her cümle AŞIRI KISA ve VURUCU olsun (**6-8 kelime**, TAM OLARAK 7 cümle = toplam ~45-55 kelime = **25-33 saniye**, ASLA 36 saniyeyi geçme!). Cümleler içinde ASLA "MÖ" veya "MS" kısaltması yazma — mutlaka "Milattan Önce" / "Milattan Sonra" diye açık yaz! Türkçe yazım hatası ASLA yapma.
+5. TUTARLILIK KİLİDİ (ZORUNLU): Ekranda görünen metinler (hookStamp, diagramTitle, optionATitle, optionBTitle) ilgili cümledeki anlamla %100 tutarlı olsun.
 Konu: "${topic}"
 
 SADECE geçerli bir JSON döndür (markdown kod bloğu olmadan). Tam olarak şu alanları doldur (Türkçe, akıcı, vurucu, tarihsel olarak doğru, sıfır yazım hatası):
@@ -130,12 +130,10 @@ SADECE geçerli bir JSON döndür (markdown kod bloğu olmadan). Tam olarak şu 
     "Cümle 1 (Hook): İzleyiciyi ilk 2 saniyede kilitleyen şok edici soru veya risk",
     "Cümle 2 (Ana Karakter): Başroldeki ünlü liderin hedefi ve tarihsel anı",
     "Cümle 3 (Taktik Harita): Sahadaki cesur askeri veya stratejik hamle",
-    "Cümle 4 (Ferman/Belge): Kritik emir, uyarı veya karar (decreeQuote ile birebir tutarlı!)",
-    "Cümle 5 (Teknik Kesit): Planın arkasındaki şaşırtıcı taktik/mekanizma (diagramSvg ile birebir örtüşsün!)",
-    "Cümle 6 (Canlı Veri): İki taraf arasındaki çarpıcı sayısal güç farkı",
-    "Cümle 7 (Yüzleşme): İki liderin veya gücün kader anında karşı karşıya gelmesi",
-    "Cümle 8 (Büyük İkilem & Sonuç): Her şeyi belirleyen karar anı ve tarihi değiştiren şok sonuç",
-    "Cümle 9 (Somut CTA): Peki o gün orada sen olsaydın: [1. somut seçenek] mi, yoksa [2. somut seçenek] mi yapardın? Yorumlara yaz! (ASLA 'A mı B mi' deme!)"
+    "Cümle 4 (Teknik Kesit): Planın arkasındaki şaşırtıcı taktik/mekanizma (diagramSvg ile birebir örtüşsün!)",
+    "Cümle 5 (Canlı Veri): İki taraf arasındaki çarpıcı sayısal güç farkı",
+    "Cümle 6 (Büyük İkilem & Sonuç): Kader anındaki dev karar ve tarihi değiştiren şok sonuç",
+    "Cümle 7 (Somut CTA): Peki o gün orada sen olsaydın: [1. somut seçenek] mi, yoksa [2. somut seçenek] mi yapardın? Yorumlara yaz! (ASLA 'A mı B mi' deme!)"
   ]
 }`;
 
@@ -597,7 +595,7 @@ async function main() {
   console.log(`🎯 [Visuals] Karar: ${ep.decisionVariant} | Hook SVG: ${ep.hookSvg ? ep.hookSvg.length + ' krk' : 'Karakter yedek'} | Diyagram SVG: ${ep.diagramSvg ? ep.diagramSvg.length + ' krk' : 'Konu-özel yedek'}`);
 
   // Speech normalization: expand "MÖ" -> "Milattan Önce", "MS" -> "Milattan Sonra", "yy." -> "yüzyıl" (Unicode-safe for Turkish Ö!) AND guarantee "Yorumlara yaz!" on final sentence
-  const maxSentences = SCRIPT_FILE ? 13 : 9;
+  const maxSentences = SCRIPT_FILE ? 13 : 7;
   const sentences = ep.sentences.slice(0, maxSentences).map(s =>
     String(s || '')
       .replace(/(^|[\s([{"'])M\.?\s*[Öö]\.?(?=\s|\d|[.,!?;:\])}"']|$)/g, '$1Milattan Önce')
@@ -611,7 +609,7 @@ async function main() {
   }
   ep.sentences = sentences;
 
-  console.log(`[2/4] Seslendirme üretiliyor (${sentences.length} cümle — 30-45s Hızlı Tempo + Tek Ses Garantisi)...`);
+  console.log(`[2/4] Seslendirme üretiliyor (${sentences.length} cümle — 25-33s Altın Tempo + Tek Ses Garantisi)...`);
   const { voFull, timeline, totalDuration: cursor, usedEngine } = await synthesizeFullVideoAudio(sentences);
 
   const INTRO_DUR = 0; // ZERO intro — opens immediately at 0.00s with animated Hook Question stage!
@@ -619,9 +617,11 @@ async function main() {
 
   console.log(`[3/4] Ses miksajı yapılıyor (${fullDur.toFixed(1)}s — 0.00s introsuz animasyonlu hook + shake/impact SFX)...`);
 
-  // Compute exact camera-shake impact timestamps matching universal-template.html (9-scene or 13-scene mode)
+  // Compute exact camera-shake impact timestamps matching universal-template.html (7-scene, 9-scene, or 13-scene mode)
   const shakeTimes = [];
-  const shakeOffsets = sentences.length <= 9
+  const shakeOffsets = sentences.length <= 7
+    ? { 0: 0.38, 2: 1.15 }
+    : sentences.length <= 9
     ? { 0: 0.38, 2: 1.15, 3: 1.45 }
     : { 0: 0.38, 3: 1.15, 4: 1.45, 11: 0.85 };
   for (const [idxStr, off] of Object.entries(shakeOffsets)) {
