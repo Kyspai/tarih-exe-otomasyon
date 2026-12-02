@@ -352,9 +352,14 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
     wipe.style.opacity = '0';
   }
 
-  // Scene type routing: 9-scene tight viral Shorts (30-45s) or 13-scene extended mode
-  const isShort9 = Array.isArray(ep.sentences) && ep.sentences.length <= 9;
-  const sceneMap = isShort9
+  // Scene type routing: 7-scene ultra-viral Shorts (25-33s), 9-scene (35-42s), or 13-scene extended mode
+  const sLen = Array.isArray(ep.sentences) ? ep.sentences.length : 9;
+  const sceneMap = sLen <= 7
+    ? [
+        'hook_stamp', 'character_portrait', 'tactical_map',
+        'technical_diagram', 'odometer_bars', 'balance_scale', 'cta_choice'
+      ]
+    : sLen <= 9
     ? [
         'hook_stamp', 'character_portrait', 'tactical_map',
         'scroll_letter', 'technical_diagram', 'odometer_bars',
