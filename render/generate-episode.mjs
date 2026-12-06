@@ -5,6 +5,7 @@ import dns from 'dns';
 import net from 'net';
 import fs from 'fs';
 import path from 'path';
+import { buildRealMapSvg, fetchWikimediaArtDataUri } from './visual-assets.mjs';
 
 try { dns.setDefaultResultOrder('ipv4first'); } catch {}
 try { if (typeof net.setDefaultAutoSelectFamily === 'function') net.setDefaultAutoSelectFamily(false); } catch {}
@@ -103,6 +104,8 @@ SADECE geçerli bir JSON döndür (markdown kod bloğu olmadan). Tam olarak şu 
   "hookStamp": "2-3 kelimelik büyük harf damga (örn. İMKANSIZ RİSK)",
   "hookSvg": "0.00 saniyede Cümle 1'de sorulan açılış sorusunu görsel olarak canlandıran, SADECE <g>, <path>, <rect>, <circle>, <ellipse>, <polygon>, <line> etiketlerinden oluşan çarpıcı 2D vektör SVG sahnesi (0..700 x 0..420 koordinat aralığında, renk paleti: #2A1D12, #5A4530, #9E825E, #D4A843, #A62C22, #2E596E, #FAF6EE; <svg>, <text>, <script> kullanma!)",
   "location": "Şehir veya bölge adı (büyük harf)",
+  "mapCoords": { "lat": 45.2, "lon": 6.8, "zoom": 4.5 },
+  "wikimediaQuery": "Wikimedia Commons'ta bu olaya ait kamu malı tarihi yağlı boya tablo/gravür bulmak için 3-5 kelimelik İngilizce arama (örn. 'Hannibal crossing the Alps painting' veya 'Battle of Mohacs 1526 painting')",
   "timelineEvent": "Kısa zaman çizelgesi başlığı (büyük harf, maks 26 krk)",
   "characterName": "Ana tarihi karakter adı (büyük harf)",
   "characterArchetype": "SADECE şu 10 karakterden konuya tam uyanı seç (video boyunca bu karakter SABİT kalır): ottoman_young | ottoman_elder | roman_general | mongol_khan | medieval_king | knight_commander | renaissance_genius | modern_officer | modern_scientist | plague_doctor",
@@ -590,6 +593,10 @@ async function main() {
   }
   ep.hookSvg = sanitizeSvg(ep.hookSvg);
   ep.diagramSvg = sanitizeSvg(ep.diagramSvg);
+
+  // Build real geographic cartographic map (d3-geo + world-atlas) & fetch Public Domain historical painting (Wikimedia Commons)
+  ep.realMapSvg = buildRealMapSvg(ep.mapCoords);
+  ep.historicalImage = await fetchWikimediaArtDataUri(ep.wikimediaQuery || TOPIC);
 
   // Enforce decisionVariant diversity (prevent Gemini from defaulting to 'scale' on every video!)
   const nonScaleVariants = ['crossroads', 'chess', 'hourglass'];
