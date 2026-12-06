@@ -38,8 +38,11 @@ async function refillQueueIfNeeded(queue) {
 Daha önce işlenen şu konularla ASLA tekrara düşme:
 ${queue.topics.map((t, i) => `${i + 1}. ${t}`).join('\n')}
 
-SEZAR FORMÜLÜ (ZORUNLU): Herkesin hemen tanıdığı ünlü tarihi liderler (Atatürk, Fatih, Yavuz, Kanuni, IV. Murad, Timur, Mete Han, Cengiz Han, Napolyon, Büyük İskender, Hannibal, Sezar, Selahaddin Eyyubi vb.) + tek bir dev risk veya kader kararı barındıran, yüksek tıklanma potansiyelli 10 YENİ tarih konusu üret.
-SADECE şu formatta geçerli bir JSON dizisi döndür:
+3'LÜ VİRAL FORMAT DÖNÜŞÜMÜ (ZORUNLU — ağırlık Osmanlı/Türk + en ünlü dünya liderleri):
+- %35 Lider VS Kıyaslama (Örn: "Fatih mi, Yavuz mu? Kimin Hamlesi Daha İmkânsızdı?", "Timur mu, Cengiz Han mı?")
+- %40 Şok Karar / Gizli Gerçek (Örn: "Atatürk ve 57. Alay Emri (1915)", "IV. Murad ve Bağdat Yemini (1638)")
+- %25 Tarihin En Büyük İhanet & Tuzakları (Örn: "Brütüs ve Sezar İhaneti (MÖ 44)", "300 Spartalı Geçit Tuzağı (MÖ 480)")
+10 YENİ konu üret ve SADECE geçerli bir JSON dizisi döndür:
 ["Konu 1 (Yıl)", "Konu 2 (Yıl)", ...]`;
 
   const models = ['gemini-3.5-flash', 'gemini-3-flash-preview', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
