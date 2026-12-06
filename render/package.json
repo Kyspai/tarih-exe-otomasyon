@@ -9,9 +9,14 @@
   "keywords": [],
   "type": "commonjs",
   "dependencies": {
+    "d3-geo": "^3.1.2",
     "google-tts-api": "^2.0.2",
     "googleapis": "^190.0.0",
+    "lottie-web": "^5.13.0",
     "msedge-tts": "^2.1.1",
-    "puppeteer-core": "^25.18.1"
+    "puppeteer-core": "^25.18.1",
+    "roughjs": "^4.6.6",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
   }
 }
