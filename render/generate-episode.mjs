@@ -81,12 +81,19 @@ async function generateScriptJSON(topic) {
   if (!apiKey) throw new Error('GEMINI_API_KEY eksik');
 
   const prompt = `Sen "tarih.exe" adlı viral (100K+ izlenme hedefli), 25-33 saniyelik 2D belgesel dikey video kanalının baş senaristisin.
-VİRAL RETENTION KURALLARI (ZORUNLU):
-1. Cümle 1 (PROVOKATİF HOOK): ASLA "1518'de..." veya "Tarihte..." gibi ansiklopedi girişi yapma! İzleyiciye ilk 2 saniyede şok edici bir soru veya imkânsız bir riskle vur!
-2. Cümle 4 (MİCRO-HOOK): İzleyiciyi ortada ekrana kilitleyen keskin merak köprüsü koy ("Ama kimsenin beklemediği hamle her şeyi değiştirdi...").
-3. Cümle 7 (SOMUT SEÇENEKLİ CTA + SEAMLESS LOOP): ASLA "A mı, B mi?" deme! İki somut seçeneği doğrudan seslendir VE cümleyi MUTLAKA "Yorumlara yaz!" diyerek bitir!
-4. HIZ & DİL (GERÇEK 25-33 SN HEDEFİ — ZORUNLU): Her cümle AŞIRI KISA ve VURUCU olsun (**6-8 kelime**, TAM OLARAK 7 cümle = toplam ~45-55 kelime = **25-33 saniye**, ASLA 36 saniyeyi geçme!). Cümleler içinde ASLA "MÖ" veya "MS" kısaltması yazma — mutlaka "Milattan Önce" / "Milattan Sonra" diye açık yaz! Türkçe yazım hatası ASLA yapma.
-5. TUTARLILIK KİLİDİ (ZORUNLU): Ekranda görünen metinler (hookStamp, diagramTitle, optionATitle, optionBTitle) ilgili cümledeki anlamla %100 tutarlı olsun.
+VİRAL HOOK & RETENTION KURALLARI (v10 — ZORUNLU):
+1. Cümle 1 (İLK 0.5 SN HOOK — 6 KALIPI ÇEŞİTLENDİR): ASLA "1518'de...", "Tarihte...", "Bir gün..." gibi ansiklopedi girişi yapma! İlk kelime doğrudan şok, sayı, lider veya sahne olsun. Her videoda aynı soru kalıbını tekrarlamak yerine şu 6 mekanizmadan konuya en keskin uyanı seç (kafanda 3 aday kur, yabancı birini 0.5 saniyede durduracak en somut olanı yaz):
+   - Sonucu Göster: "İki saatte koca bir krallığı haritadan sildi."
+   - Sayı ile Başla: "Otuz yedi fil, dondurucu Alpler, tek bir çılgın plan."
+   - Ters Hüküm: "Herkes bu savaşı kılıçla kazandı sanıyor, tamamen yanlış."
+   - Sahne: "Gece yarısı kapının önünde dev bir tahta at duruyordu."
+   - Kıyas: "Yüz bin kişilik orduya karşı sadece iki saat."
+   - Gizli Gerçek: "Atatürk'ün o gece verdiği emrin asıl sebebi başkaydı."
+2. "AI YAZMIŞ" İŞARETLERİ YASAK: ASLA uzun tire (—), "delilik mi deha mı", "tarihin akışını değiştirdi", "X ile Y arasındaki fark" gibi yapay AI klişeleri kullanma! Belirsiz sıfatlar ("büyük risk", "çok zor") yerine SOMUT SAYI/DETAY yaz ("13 gün susuz çöl", "2 saatte biten savaş").
+3. Cümle 4 (MİCRO-HOOK): İzleyiciyi ortada ekrana kilitleyen somut bir kırılma cümlesi koy.
+4. Cümle 7 (SOMUT SEÇENEKLİ CTA + SEAMLESS LOOP): ASLA "A mı, B mi?" deme! İki somut seçeneği doğrudan seslendir VE cümleyi MUTLAKA "Yorumlara yaz!" diyerek bitir!
+5. HIZ & DİL (GERÇEK 25-33 SN HEDEFİ — ZORUNLU): Her cümle AŞIRI KISA ve VURUCU olsun (**6-8 kelime**, TAM OLARAK 7 cümle = toplam ~45-55 kelime = **25-33 saniye**, ASLA 36 saniyeyi geçme!). Cümleler içinde ASLA "MÖ" veya "MS" kısaltması yazma — mutlaka "Milattan Önce" / "Milattan Sonra" diye açık yaz! Türkçe yazım hatası ASLA yapma.
+6. TUTARLILIK & KAPAK-BAŞLIK KURALI: Ekranda görünen metinler (hookStamp, diagramTitle, optionATitle, optionBTitle) ilgili cümledeki anlamla %100 tutarlı olsun; hookStamp, youtubeTitle'ı tekrar etmesin, ikinci tamamlayıcı vurguyu versin.
 Konu: "${topic}"
 
 SADECE geçerli bir JSON döndür (markdown kod bloğu olmadan). Tam olarak şu alanları doldur (Türkçe, akıcı, vurucu, tarihsel olarak doğru, sıfır yazım hatası):
@@ -123,7 +130,7 @@ SADECE geçerli bir JSON döndür (markdown kod bloğu olmadan). Tam olarak şu 
   "optionBTitle": "2. SEÇENEK (büyük harf, maks 20 krk)",
   "optionBSub": "Kısa açıklama (maks 28 krk)",
   "highlightWords": ["altın vurgulanacak 6-8 anahtar kelime (küçük harf)"],
-  "youtubeTitle": "Sezar formülünde iddialı Türkçe YouTube Shorts başlığı: Konudaki ÜNLÜ LİDERİN VEYA OLAYIN ADI (örn. Atatürk, Yavuz, Timur, Napolyon, Büyük İskender) BAŞLIKTA MUTLAKA GEÇSİN! (maks 68 karakter, sonuna #shorts ekle)",
+  "youtubeTitle": "Kısa ve vurucu Türkçe YouTube Shorts başlığı: ÜNLÜ LİDER/OLAY ADI EN BAŞTA olsun, ilk yarısı tek başına anlaşılsın, toplam maks 52 karakter + sonuna #shorts ekle (hookStamp'ı tekrar etme!)",
   "youtubeTags": ["konuya özel 10-12 adet Türkçe YouTube SEO etiketi", "tarih", "tarih shorts", "belgesel", "animasyon", "tarihexe"],
   "socialCaption": "2 cümlelik merak uyandıran özet + 'Sen olsan [1. somut seçenek] mi, [2. somut seçenek] mi yapardın? Yorumlara yaz 👇' (ASLA 'A mı B mi' yazma!) + konuya özel 7-9 hashtag (#tarih #tarihexe #senneyapardın #shorts dahil)",
   "sentences": [
