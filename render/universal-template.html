@@ -534,22 +534,48 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
     </svg>`;
   }
 
-  // 2. EXPRESSIVE 2D CHARACTER PORTRAIT (Talk + Emotion Badge!)
+  // 2. EXPRESSIVE CHARACTER OR REAL HISTORICAL PORTRAIT PAINTING (Hybrid Vox!)
   else if (stype === 'character_portrait') {
-    const sC = spring(t, 0.08, 0.45), sTag = spring(t, 0.42, 0.38);
-    const wave = Math.sin(t * 5) * 10;
-    svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920">
-      <rect x="0" y="0" width="1080" height="1100" fill="#5D596E"/>
-      <rect x="0" y="550" width="1080" height="550" fill="#9E7E78" opacity="0.5"/>
-      <path d="M 0 1040 L 160 960 L 340 1040 L 540 950 L 780 1040 L 1080 970 L 1080 1920 L 0 1920 Z" fill="#3D4652"/>
-      <line x1="165" y1="360" x2="165" y2="1080" stroke="#4A3020" stroke-width="8"/>
-      <path d="M 165 372 Q 240 ${358 + wave} 315 372 L 315 478 Q 240 ${464 + wave} 165 478 Z" fill="#A62C22"/>
-      ${drawCharacterSVG({ x: 560, y: 940, scale: 1.78 * sC, archetype: ep.characterArchetype || 'ottoman_young', expr: 'serious', bob: Math.sin(t*2.8)*5, blink: (t%2.3)>2.18, talk: t, badge: '!' })}
-      <g transform="translate(540, 295) scale(${sTag})">
-        <rect x="-350" y="-44" width="700" height="88" rx="10" fill="#1F160E" stroke="#D4A843" stroke-width="4"/>
-        <text x="0" y="14" text-anchor="middle" font-family="Georgia,serif" font-size="44" font-weight="700" fill="#E3B84F" letter-spacing="4">${esc(ep.characterName)}</text>
-      </g>
-    </svg>`;
+    const sC = spring(t, 0.08, 0.42), sTag = spring(t, 0.25, 0.36);
+    const art1 = (Array.isArray(ep.historicalImages) && ep.historicalImages[1]) ? ep.historicalImages[1] : null;
+    if (art1) {
+      const kb = (1.02 + Math.min(t, 4.5) * 0.032).toFixed(4);
+      const panX = (Math.sin(t * 0.8) * 14).toFixed(1);
+      const rBorder = roughRectMarkup(-438, -328, 876, 656, '#E3B84F', 3.5, 29);
+      svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920">
+        <g transform="translate(540, 265) scale(${sTag})">
+          <rect x="-370" y="-46" width="740" height="92" rx="12" fill="#1F160E" stroke="#D4A843" stroke-width="4"/>
+          <text x="0" y="15" text-anchor="middle" font-family="Georgia,serif" font-size="44" font-weight="700" fill="#E3B84F" letter-spacing="4">${esc(ep.characterName)}</text>
+        </g>
+        <g transform="translate(540, 745) scale(${sC.toFixed(4)})">
+          <defs><clipPath id="artClip1"><rect x="-426" y="-316" width="852" height="632" rx="18"/></clipPath></defs>
+          <rect x="-435" y="-325" width="870" height="650" rx="22" fill="#140D07" stroke="#D4A843" stroke-width="5"/>
+          <g clip-path="url(#artClip1)">
+            <image href="${art1}" x="-426" y="-316" width="852" height="632" preserveAspectRatio="xMidYMid slice"
+                   transform="translate(${panX}, 0) scale(${kb})" style="filter: sepia(0.18) contrast(1.10); transform-origin: 0px 0px;"/>
+          </g>
+          ${rBorder}
+        </g>
+        <g transform="translate(540, 1140) scale(${spring(t, 0.45, 0.34)})">
+          <rect x="-260" y="-34" width="520" height="68" rx="34" fill="rgba(166,44,34,0.92)" stroke="#FFD95A" stroke-width="3"/>
+          <text x="0" y="11" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="30" font-weight="700" fill="#FFFDF7" letter-spacing="4">${esc(ep.year)} • ${esc(ep.location || 'ARŞİV')}</text>
+        </g>
+      </svg>`;
+    } else {
+      const wave = Math.sin(t * 5) * 10;
+      svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920">
+        <rect x="0" y="0" width="1080" height="1100" fill="#5D596E"/>
+        <rect x="0" y="550" width="1080" height="550" fill="#9E7E78" opacity="0.5"/>
+        <path d="M 0 1040 L 160 960 L 340 1040 L 540 950 L 780 1040 L 1080 970 L 1080 1920 L 0 1920 Z" fill="#3D4652"/>
+        <line x1="165" y1="360" x2="165" y2="1080" stroke="#4A3020" stroke-width="8"/>
+        <path d="M 165 372 Q 240 ${358 + wave} 315 372 L 315 478 Q 240 ${464 + wave} 165 478 Z" fill="#A62C22"/>
+        ${drawCharacterSVG({ x: 560, y: 940, scale: 1.78 * sC, archetype: ep.characterArchetype || 'ottoman_young', expr: 'serious', bob: Math.sin(t*2.8)*5, blink: (t%2.3)>2.18, talk: t, badge: '!' })}
+        <g transform="translate(540, 295) scale(${sTag})">
+          <rect x="-350" y="-44" width="700" height="88" rx="10" fill="#1F160E" stroke="#D4A843" stroke-width="4"/>
+          <text x="0" y="14" text-anchor="middle" font-family="Georgia,serif" font-size="44" font-weight="700" fill="#E3B84F" letter-spacing="4">${esc(ep.characterName)}</text>
+        </g>
+      </svg>`;
+    }
   }
 
   // 3. REALISTIC TOPOGRAPHIC HISTORICAL TACTICAL MAP (Coastlines, Contours, Mountains, Compass Rose!)
@@ -700,24 +726,33 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
       </g>`;
     }
 
+    const art2 = (Array.isArray(ep.historicalImages) && ep.historicalImages[2]) ? ep.historicalImages[2] : null;
     const customArt = (ep.diagramSvg && typeof ep.diagramSvg === 'string' && ep.diagramSvg.trim().length > 30)
       ? ep.diagramSvg
       : fallbackDiagramArt(ep);
+    const diagRough = roughRectMarkup(-414, -254, 828, 508, '#5A4228', 3.2, 53);
 
     svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920">
       <g transform="translate(540, 230) scale(${sT})">
-        <text x="0" y="0" text-anchor="middle" font-family="Georgia,serif" font-size="62" font-weight="700" fill="#2A1D12" letter-spacing="6">${esc(ep.diagramTitle || 'STRATEJİK KESİT')}</text>
+        <text x="0" y="0" text-anchor="middle" font-family="Georgia,serif" font-size="60" font-weight="700" fill="#2A1D12" letter-spacing="5">${esc(ep.diagramTitle || 'STRATEJİK KESİT')}</text>
         <text x="0" y="48" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-style="italic" fill="#5A4530">plan &amp; teknik analiz</text>
       </g>
-      <!-- Archival Blueprint Technical Frame -->
+      <!-- Archival Museum / Blueprint Technical Frame -->
       <g transform="translate(540, 610) scale(${sArt})">
         <rect x="-410" y="-250" width="820" height="500" rx="18" fill="#F4EAD5" stroke="#5A4228" stroke-width="6"/>
-        <rect x="-394" y="-234" width="788" height="468" rx="12" fill="none" stroke="rgba(90,66,40,0.28)" stroke-width="2" stroke-dasharray="10 8"/>
-        <!-- Subtle Blueprint Grid -->
-        <line x1="-394" y1="0" x2="394" y2="0" stroke="rgba(90,66,40,0.14)" stroke-width="2"/>
-        <line x1="0" y1="-234" x2="0" y2="234" stroke="rgba(90,66,40,0.14)" stroke-width="2"/>
-        <!-- Bespoke Topic-Specific 2D Vector Illustration (viewBox 0..700 x 0..420) -->
-        <svg x="-350" y="-210" width="700" height="420" viewBox="0 0 700 420">${customArt}</svg>
+        ${art2 ? `
+          <defs><clipPath id="artClip2"><rect x="-396" y="-236" width="792" height="472" rx="12"/></clipPath></defs>
+          <g clip-path="url(#artClip2)">
+            <image href="${art2}" x="-396" y="-236" width="792" height="472" preserveAspectRatio="xMidYMid slice"
+                   transform="scale(${(1.02 + Math.min(t, 4) * 0.03).toFixed(4)})" style="filter: sepia(0.20) contrast(1.12); transform-origin: 0px 0px;"/>
+          </g>
+        ` : `
+          <rect x="-394" y="-234" width="788" height="468" rx="12" fill="none" stroke="rgba(90,66,40,0.28)" stroke-width="2" stroke-dasharray="10 8"/>
+          <line x1="-394" y1="0" x2="394" y2="0" stroke="rgba(90,66,40,0.14)" stroke-width="2"/>
+          <line x1="0" y1="-234" x2="0" y2="234" stroke="rgba(90,66,40,0.14)" stroke-width="2"/>
+          <svg x="-350" y="-210" width="700" height="420" viewBox="0 0 700 420">${customArt}</svg>
+        `}
+        ${diagRough}
       </g>
       <!-- 3 Crisp Animated Analysis Callout Pills -->
       ${items.slice(0, 3).map((lbl, idx) => {
@@ -970,8 +1005,8 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
         <text x="-220" y="42" font-family="Georgia,serif" font-size="28" fill="rgba(255,247,230,0.85)">${esc(ep.optionBSub)}</text>
       </g>
       <g transform="translate(540, 1110) scale(${sC})">
-        <rect x="-340" y="-44" width="680" height="88" rx="44" fill="#171009" stroke="#E3B84F" stroke-width="4"/>
-        <text x="0" y="14" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="38" font-weight="700" fill="#FFF7E6" letter-spacing="3">KARARINI YORUMLARA YAZ</text>
+        <rect x="-370" y="-44" width="740" height="88" rx="44" fill="#171009" stroke="#E3B84F" stroke-width="4"/>
+        <text x="0" y="14" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="36" font-weight="700" fill="#FFF7E6" letter-spacing="3">TARAFINI SEÇ, YORUMA YAZ!</text>
       </g>
     </svg>`;
   }
