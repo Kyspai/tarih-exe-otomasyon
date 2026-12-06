@@ -1,8 +1,9 @@
-name: tarih.exe Cloud Auto-Publish (19:17 TSİ Prime-Time)
+name: tarih.exe Cloud Auto-Publish (12:17 & 19:17 TSİ — 2 Video/Gün)
 
 on:
   schedule:
-    # 19:17 TSİ (UTC+3) = 16:17 UTC — Boş dakika cron, 19:25–19:30 TSİ yayında
+    # 12:17 TSİ (09:17 UTC) + 19:17 TSİ (16:17 UTC) — Arada 7 saat güvenli boşlukla günde 2 prime-time yayın
+    - cron: '17 9 * * *'
     - cron: '17 16 * * *'
   workflow_dispatch:
     inputs:
