@@ -76,7 +76,20 @@
   <div id="grain"></div>
 </div>
 
+<script src="./node_modules/roughjs/bundled/rough.js"></script>
+<script src="./node_modules/lottie-web/build/player/lottie.min.js"></script>
 <script>
+// Generate deterministic hand-drawn Rough.js ink border SVG string for documentary frames
+function roughRectMarkup(x, y, w, h, stroke = '#D4A843', strokeWidth = 3.2, seed = 42) {
+  try {
+    if (typeof rough === 'undefined') return '';
+    const ns = 'http://www.w3.org/2000/svg';
+    const svgEl = document.createElementNS(ns, 'svg');
+    const rc = rough.svg(svgEl);
+    const node = rc.rectangle(x, y, w, h, { stroke, strokeWidth, roughness: 1.6, bowing: 1.4, seed });
+    return node.outerHTML;
+  } catch { return ''; }
+}
 function spring(t, start, dur = 0.36) {
   if (t < start) return 0;
   const p = Math.min(1, (t - start) / dur);
@@ -395,11 +408,15 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
   else if (stype === 'reveal_stamp') shake = impactShake(t, 0.85, 15);
   rig.style.transform = `translate(${shake.x.toFixed(1)}px, ${shake.y.toFixed(1)}px) scale(${slowZoom.toFixed(4)})`;
 
-  // Karaoke word-by-word subtitle weighted by character/syllable length (tight sync with real speech!)
+  // Karaoke word-by-word subtitle weighted by true Turkish vowel-syllable count + punctuation breath (0.04s lip-sync!)
   const kwList = (ep.highlightWords || []).map(k => k.toLowerCase());
   const redWords = ['ihanet', 'savaş', 'ölüm', 'katliam', 'kriz', 'reddedildi', 'tuzak', 'füze', 'yok', 'kan', 'yasak', 'korku', 'felaket', 'yakar', 'yıkıldı'];
   const progress = clamp(t / Math.max(speechDur, 0.1), 0, 1);
-  const weights = words.map(w => Math.max(2, w.replace(/[^a-zçğıöşü0-9]/gi, '').length) + 1.8);
+  const weights = words.map(w => {
+    const vowels = (w.match(/[aeıioöuüAEIİOÖUÜ]/g) || []).length;
+    const punct = /[,;:]/.test(w) ? 1.4 : /[.!?]/.test(w) ? 0.9 : 0;
+    return Math.max(1, vowels) + 0.55 + punct;
+  });
   const totalW = weights.reduce((a, b) => a + b, 0) || 1;
   let accW = 0;
   let activeIdx = words.length - 1;
@@ -428,13 +445,30 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
     const floatY = Math.sin(t * 3.4) * 11;
     const pulseR = 290 + Math.sin(t * 4.5) * 26;
     const qTilt = Math.sin(t * 4.2) * 8;
+    const hasRealArt = (ep.historicalImage && typeof ep.historicalImage === 'string' && ep.historicalImage.startsWith('data:image/'));
     const hasHookArt = (ep.hookSvg && typeof ep.hookSvg === 'string' && ep.hookSvg.trim().length > 30);
+    const roughFrame = roughRectMarkup(-448, -273, 896, 546, '#FFD95A', 3.5, 17);
+    const kbScale = (1.02 + Math.min(t, 4.5) * 0.036).toFixed(4);
 
-    const visualCenter = hasHookArt
+    const visualCenter = hasRealArt
+      ? `<g transform="translate(540, ${(745 + floatY * 0.45).toFixed(1)}) scale(${sStage.toFixed(4)})">
+           <defs>
+             <clipPath id="hookArtClip"><rect x="-434" y="-258" width="868" height="516" rx="18"/></clipPath>
+           </defs>
+           <rect x="-445" y="-270" width="890" height="540" rx="22" fill="#140D07" stroke="#D4A843" stroke-width="5"/>
+           <g clip-path="url(#hookArtClip)">
+             <image href="${ep.historicalImage}" x="-434" y="-258" width="868" height="516" preserveAspectRatio="xMidYMid slice"
+                    transform="scale(${kbScale})" style="filter: sepia(0.22) contrast(1.12) brightness(0.95); transform-origin: 0px 0px;"/>
+             <rect x="-434" y="-258" width="868" height="516" fill="url(#hookAura)" opacity="0.28"/>
+           </g>
+           ${roughFrame}
+         </g>`
+      : hasHookArt
       ? `<g transform="translate(540, ${(745 + floatY).toFixed(1)}) scale(${(sStage * (1.03 + Math.min(t, 4) * 0.032)).toFixed(4)})">
            <rect x="-445" y="-270" width="890" height="540" rx="24" fill="rgba(20,13,7,0.92)" stroke="#FFD95A" stroke-width="6"/>
            <rect x="-431" y="-256" width="862" height="512" rx="18" fill="#F4EAD5" stroke="rgba(90,66,40,0.40)" stroke-width="2.5"/>
            <svg x="-400" y="-240" width="800" height="480" viewBox="0 0 700 420">${ep.hookSvg}</svg>
+           ${roughFrame}
          </g>`
       : `${drawCharacterSVG({ x: 540, y: 800, scale: 1.62 * sStage, archetype: ep.characterArchetype || 'ottoman_young', expr: 'shock', bob: floatY * 0.6, blink: (t % 2.1) > 1.98, talk: t, badge: '?' })}`;
 
@@ -528,27 +562,17 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
       <rect x="76" y="320" width="928" height="920" rx="14" fill="#1D3645" stroke="#D4A843" stroke-width="6"/>
       <clipPath id="mapClip"><rect x="82" y="326" width="916" height="908" rx="10"/></clipPath>
       <g clip-path="url(#mapClip)">
-        <!-- Deep sea bathymetry contours -->
+        ${(ep.realMapSvg && ep.realMapSvg.length > 60) ? ep.realMapSvg : `
+        <!-- Deep sea bathymetry contours (fallback) -->
         <path d="M 82 650 Q 260 580 420 670 T 760 610 T 998 690 L 998 990 Q 740 910 520 980 T 82 920 Z" fill="#25485B"/>
         <path d="M 82 700 Q 280 640 440 720 T 780 670 T 998 740 L 998 920 Q 720 850 500 910 T 82 860 Z" fill="#2E596E"/>
-        <!-- Northern Landmass (Realistic irregular coastline) -->
         <path d="M 82 326 L 998 326 L 998 655 L 920 635 L 860 660 L 790 615 L 710 640 L 645 605 L 580 645 L 495 620 L 420 665 L 335 615 L 250 645 L 165 605 L 82 630 Z" fill="#C9B48B" stroke="#6E5739" stroke-width="4"/>
-        <!-- Southern Landmass (Peninsula / Fortress side) -->
         <path d="M 82 915 L 175 885 L 255 920 L 345 875 L 430 910 L 515 865 L 610 905 L 705 860 L 795 900 L 895 865 L 998 895 L 998 1234 L 82 1234 Z" fill="#BDA476" stroke="#6E5739" stroke-width="4"/>
-        <!-- Topographic Elevation Contour Rings -->
         <ellipse cx="290" cy="470" rx="145" ry="72" fill="none" stroke="rgba(90,65,38,0.38)" stroke-width="2.5"/>
-        <ellipse cx="290" cy="470" rx="95" ry="44" fill="none" stroke="rgba(90,65,38,0.45)" stroke-width="2.5"/>
         <ellipse cx="775" cy="1075" rx="165" ry="78" fill="none" stroke="rgba(90,65,38,0.38)" stroke-width="2.5"/>
-        <ellipse cx="775" cy="1075" rx="105" ry="48" fill="none" stroke="rgba(90,65,38,0.45)" stroke-width="2.5"/>
-        <!-- Drawn Mountain Ridges -->
         <path d="M 210 495 L 250 435 L 285 485 L 325 425 L 370 495" fill="none" stroke="#5A4228" stroke-width="4.5" stroke-linejoin="round"/>
         <path d="M 690 1095 L 735 1030 L 775 1085 L 815 1020 L 860 1095" fill="none" stroke="#5A4228" stroke-width="4.5" stroke-linejoin="round"/>
-        <!-- Latitude / Longitude Cartographic Arcs -->
-        <path d="M 82 500 Q 540 460 998 500" fill="none" stroke="rgba(45,30,15,0.20)" stroke-width="2" stroke-dasharray="10 8"/>
-        <path d="M 82 1030 Q 540 1070 998 1030" fill="none" stroke="rgba(45,30,15,0.20)" stroke-width="2" stroke-dasharray="10 8"/>
-        <line x1="540" y1="326" x2="540" y2="1234" stroke="rgba(45,30,15,0.18)" stroke-width="2" stroke-dasharray="10 8"/>
-        <!-- Winding River Delta -->
-        <path d="M 660 326 Q 620 430 680 510 T 645 615" fill="none" stroke="#2E596E" stroke-width="14"/>
+        `}
         <!-- Antique Compass Rose (Top-Right of map) -->
         <g transform="translate(895, 425) rotate(${Math.sin(t*1.2)*6})">
           <circle cx="0" cy="0" r="46" fill="rgba(26,18,11,0.72)" stroke="#E3B84F" stroke-width="3"/>
