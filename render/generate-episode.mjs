@@ -5,7 +5,7 @@ import dns from 'dns';
 import net from 'net';
 import fs from 'fs';
 import path from 'path';
-import { buildRealMapSvg, fetchWikimediaArtDataUri } from './visual-assets.mjs';
+import { buildRealMapSvg, fetchMultipleWikimediaArts } from './visual-assets.mjs';
 
 try { dns.setDefaultResultOrder('ipv4first'); } catch {}
 try { if (typeof net.setDefaultAutoSelectFamily === 'function') net.setDefaultAutoSelectFamily(false); } catch {}
@@ -92,7 +92,7 @@ VİRAL HOOK & RETENTION KURALLARI (v10 — ZORUNLU):
    - Gizli Gerçek: "Atatürk'ün o gece verdiği emrin asıl sebebi başkaydı."
 2. "AI YAZMIŞ" İŞARETLERİ YASAK: ASLA uzun tire (—), "delilik mi deha mı", "tarihin akışını değiştirdi", "X ile Y arasındaki fark" gibi yapay AI klişeleri kullanma! Belirsiz sıfatlar ("büyük risk", "çok zor") yerine SOMUT SAYI/DETAY yaz ("13 gün susuz çöl", "2 saatte biten savaş").
 3. Cümle 4 (MİCRO-HOOK): İzleyiciyi ortada ekrana kilitleyen somut bir kırılma cümlesi koy.
-4. Cümle 7 (SOMUT SEÇENEKLİ CTA + SEAMLESS LOOP): ASLA "A mı, B mi?" deme! İki somut seçeneği doğrudan seslendir VE cümleyi MUTLAKA "Yorumlara yaz!" diyerek bitir!
+4. Cümle 7 (KUTUPLAŞTIRICI HÜKÜM / LİDER VS TARTIŞMA CTA + SEAMLESS LOOP): ASLA "A mı, B mi?" deme ve kibar/pasif soru sorma! İzleyiciyi anında yoruma iten KUTUPLAŞTIRICI bir tarihsel hüküm veya sert kıyaslama at VE cümleyi MUTLAKA "Yorumlara yaz!" diyerek bitir! (Örn: "Tarihçilerin yarısı buna deha, yarısı ihanet diyor; sence hangisi? Yorumlara yaz!" veya "Fatih mi daha büyük stratejist, Yavuz mu? Tek isim yaz!")
 5. HIZ & DİL (GERÇEK 25-33 SN HEDEFİ — ZORUNLU): Her cümle AŞIRI KISA ve VURUCU olsun (**6-8 kelime**, TAM OLARAK 7 cümle = toplam ~45-55 kelime = **25-33 saniye**, ASLA 36 saniyeyi geçme!). Cümleler içinde ASLA "MÖ" veya "MS" kısaltması yazma — mutlaka "Milattan Önce" / "Milattan Sonra" diye açık yaz! Türkçe yazım hatası ASLA yapma.
 6. TUTARLILIK & KAPAK-BAŞLIK KURALI: Ekranda görünen metinler (hookStamp, diagramTitle, optionATitle, optionBTitle) ilgili cümledeki anlamla %100 tutarlı olsun; hookStamp, youtubeTitle'ı tekrar etmesin, ikinci tamamlayıcı vurguyu versin.
 Konu: "${topic}"
@@ -105,7 +105,12 @@ SADECE geçerli bir JSON döndür (markdown kod bloğu olmadan). Tam olarak şu 
   "hookSvg": "0.00 saniyede Cümle 1'de sorulan açılış sorusunu görsel olarak canlandıran, SADECE <g>, <path>, <rect>, <circle>, <ellipse>, <polygon>, <line> etiketlerinden oluşan çarpıcı 2D vektör SVG sahnesi (0..700 x 0..420 koordinat aralığında, renk paleti: #2A1D12, #5A4530, #9E825E, #D4A843, #A62C22, #2E596E, #FAF6EE; <svg>, <text>, <script> kullanma!)",
   "location": "Şehir veya bölge adı (büyük harf)",
   "mapCoords": { "lat": 45.2, "lon": 6.8, "zoom": 4.5 },
-  "wikimediaQuery": "Wikimedia Commons'ta bu olaya ait kamu malı tarihi yağlı boya tablo/gravür bulmak için 3-5 kelimelik İngilizce arama (örn. 'Hannibal crossing the Alps painting' veya 'Battle of Mohacs 1526 painting')",
+  "wikimediaQueries": [
+    "Wikimedia Commons'ta 1. kare (açılış sahnesi) için 3-5 kelimelik İngilizce kamu malı tablo araması",
+    "Wikimedia Commons'ta 2. kare (ana lider portresi) için 3-5 kelimelik İngilizce kamu malı tablo araması",
+    "Wikimedia Commons'ta 4. kare (savaş/taktik/olay gravürü) için 3-5 kelimelik İngilizce kamu malı tablo araması",
+    "Wikimedia Commons'ta 6. kare (doruk anı/karar tablosu) için 3-5 kelimelik İngilizce kamu malı tablo araması"
+  ],
   "timelineEvent": "Kısa zaman çizelgesi başlığı (büyük harf, maks 26 krk)",
   "characterName": "Ana tarihi karakter adı (büyük harf)",
   "characterArchetype": "SADECE şu 10 karakterden konuya tam uyanı seç (video boyunca bu karakter SABİT kalır): ottoman_young | ottoman_elder | roman_general | mongol_khan | medieval_king | knight_commander | renaissance_genius | modern_officer | modern_scientist | plague_doctor",
@@ -594,9 +599,14 @@ async function main() {
   ep.hookSvg = sanitizeSvg(ep.hookSvg);
   ep.diagramSvg = sanitizeSvg(ep.diagramSvg);
 
-  // Build real geographic cartographic map (d3-geo + world-atlas) & fetch Public Domain historical painting (Wikimedia Commons)
+  // Build real geographic cartographic map (d3-geo + world-atlas) & fetch 3-4 DISTINCT Public Domain historical paintings (Hybrid Vox Documentary!)
   ep.realMapSvg = buildRealMapSvg(ep.mapCoords);
-  ep.historicalImage = await fetchWikimediaArtDataUri(ep.wikimediaQuery || TOPIC);
+  const wikiQueries = Array.isArray(ep.wikimediaQueries) && ep.wikimediaQueries.length
+    ? ep.wikimediaQueries
+    : [ep.wikimediaQuery || TOPIC];
+  ep.historicalImages = await fetchMultipleWikimediaArts(wikiQueries, 4);
+  ep.historicalImage = ep.historicalImages[0] || null;
+  console.log(`🏛️ [Vox] Wikimedia kamu malı tablo sayısı: ${ep.historicalImages.length}/4`);
 
   // Enforce decisionVariant diversity (prevent Gemini from defaulting to 'scale' on every video!)
   const nonScaleVariants = ['crossroads', 'chess', 'hourglass'];
