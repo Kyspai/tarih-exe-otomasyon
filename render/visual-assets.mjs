@@ -59,49 +59,70 @@ export function buildRealMapSvg(mapCoords = {}) {
   }
 }
 
-// Fetches a 100% Public Domain historical painting/engraving from Wikimedia Commons as a local base64 data URI
-export async function fetchWikimediaArtDataUri(query) {
-  if (!query || typeof query !== 'string' || query.trim().length < 3) return null;
-  const cleanQ = query.trim();
-  try {
-    const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(cleanQ + ' filetype:bitmap')}&gsrlimit=8&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=1080&format=json&origin=*`;
-    const res = await fetch(apiUrl, {
-      headers: { 'User-Agent': 'tarih-exe-documentary/1.0 (https://kyspai.github.io/tarih-exe-site/)' },
-      signal: AbortSignal.timeout(15000)
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    const pages = Object.values(data?.query?.pages || {});
+// Fetches up to 4 DISTINCT 100% Public Domain historical paintings/engravings from Wikimedia Commons (Hybrid Vox Documentary!)
+export async function fetchMultipleWikimediaArts(queries = [], maxCount = 4) {
+  const cleanQueries = (Array.isArray(queries) ? queries : [queries])
+    .map(q => String(q || '').trim())
+    .filter(q => q.length >= 3);
+  if (cleanQueries.length === 0) return [];
 
-    // Prefer landscape/square historical JPEGs >= 600px wide, avoid logos/flags/maps/icons
-    const candidates = pages
-      .map(p => ({ title: p.title || '', info: p.imageinfo?.[0] }))
-      .filter(x => x.info && /^image\/(jpeg|png)$/i.test(x.info.mime || '') && (x.info.width || 0) >= 600 && (x.info.height || 0) >= 400)
-      .filter(x => !/flag|coat_of_arms|logo|icon|symbol|diagram|blank_map|signature/i.test(x.title))
-      .sort((a, b) => {
-        const aPaint = /painting|battle|portrait|siege|crossing|engraving|fresco|miniature/i.test(a.title) ? 1 : 0;
-        const bPaint = /painting|battle|portrait|siege|crossing|engraving|fresco|miniature/i.test(b.title) ? 1 : 0;
-        return bPaint - aPaint;
+  const usedTitles = new Set();
+  const results = [];
+
+  async function searchOne(q) {
+    try {
+      const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(q + ' filetype:bitmap')}&gsrlimit=8&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=1080&format=json&origin=*`;
+      const res = await fetch(apiUrl, {
+        headers: { 'User-Agent': 'tarih-exe-documentary/1.0 (https://kyspai.github.io/tarih-exe-site/)' },
+        signal: AbortSignal.timeout(14000)
       });
-
-    for (const c of candidates.slice(0, 3)) {
-      const imgUrl = c.info.thumburl || c.info.url;
-      if (!imgUrl) continue;
-      try {
-        const imgRes = await fetch(imgUrl, {
-          headers: { 'User-Agent': 'tarih-exe-documentary/1.0 (https://kyspai.github.io/tarih-exe-site/)' },
-          signal: AbortSignal.timeout(15000)
+      if (!res.ok) return null;
+      const data = await res.json();
+      const pages = Object.values(data?.query?.pages || {});
+      const candidates = pages
+        .map(p => ({ title: p.title || '', info: p.imageinfo?.[0] }))
+        .filter(x => x.info && /^image\/(jpeg|png)$/i.test(x.info.mime || '') && (x.info.width || 0) >= 550 && (x.info.height || 0) >= 380)
+        .filter(x => !/flag|coat_of_arms|logo|icon|symbol|diagram|blank_map|signature|stamp|coin/i.test(x.title))
+        .filter(x => !usedTitles.has(x.title))
+        .sort((a, b) => {
+          const aPaint = /painting|battle|portrait|siege|crossing|engraving|fresco|miniature|sultan|emperor|war/i.test(a.title) ? 1 : 0;
+          const bPaint = /painting|battle|portrait|siege|crossing|engraving|fresco|miniature|sultan|emperor|war/i.test(b.title) ? 1 : 0;
+          return bPaint - aPaint;
         });
-        if (!imgRes.ok) continue;
-        const buf = Buffer.from(await imgRes.arrayBuffer());
-        if (buf.length < 15000 || buf.length > 6 * 1024 * 1024) continue;
-        const mime = c.info.mime || 'image/jpeg';
-        console.log(`🖼️ [Wikimedia] Kamu malı tarihi görsel bulundu: ${c.title} (${(buf.length / 1024).toFixed(0)} KB)`);
-        return `data:${mime};base64,${buf.toString('base64')}`;
-      } catch {}
+
+      for (const c of candidates.slice(0, 3)) {
+        const imgUrl = c.info.thumburl || c.info.url;
+        if (!imgUrl) continue;
+        try {
+          const imgRes = await fetch(imgUrl, {
+            headers: { 'User-Agent': 'tarih-exe-documentary/1.0 (https://kyspai.github.io/tarih-exe-site/)' },
+            signal: AbortSignal.timeout(14000)
+          });
+          if (!imgRes.ok) continue;
+          const buf = Buffer.from(await imgRes.arrayBuffer());
+          if (buf.length < 15000 || buf.length > 5 * 1024 * 1024) continue;
+          usedTitles.add(c.title);
+          const mime = c.info.mime || 'image/jpeg';
+          console.log(`🖼️ [Wikimedia #${results.length + 1}] ${c.title} (${(buf.length / 1024).toFixed(0)} KB)`);
+          return `data:${mime};base64,${buf.toString('base64')}`;
+        } catch {}
+      }
+    } catch (e) {
+      console.warn(`⚠️ [Wikimedia] Arama hatası (${q}):`, e.message);
     }
-  } catch (e) {
-    console.warn('⚠️ [Wikimedia] Görsel araması zaman aşımı/hata, vektör yedek kullanılacak:', e.message);
+    return null;
   }
-  return null;
+
+  for (const q of cleanQueries) {
+    if (results.length >= maxCount) break;
+    const uri = await searchOne(q);
+    if (uri) results.push(uri);
+  }
+  return results;
+}
+
+// Legacy single-image wrapper
+export async function fetchWikimediaArtDataUri(query) {
+  const arr = await fetchMultipleWikimediaArts([query], 1);
+  return arr[0] || null;
 }
