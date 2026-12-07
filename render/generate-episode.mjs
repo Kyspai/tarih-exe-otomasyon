@@ -152,36 +152,43 @@ SADECE geçerli bir JSON döndür (markdown kod bloğu olmadan). Tam olarak şu 
   ]
 }`;
 
-  const textModels = ['gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite-preview'];
-  for (const m of textModels) {
-    for (let attempt = 1; attempt <= 2; attempt++) {
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-          signal: AbortSignal.timeout(45000),
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json' }
-          })
-        });
-        const data = await res.json();
-        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.sentences) && parsed.sentences.length >= 5) return parsed;
+  const textModels = ['gemini-3-flash-preview', 'gemini-flash-latest', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite-preview'];
+  for (let round = 1; round <= 3; round++) {
+    for (const m of textModels) {
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+            signal: AbortSignal.timeout(45000),
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          });
+          const data = await res.json();
+          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.sentences) && parsed.sentences.length >= 5) return parsed;
+          }
+          if (res.status === 503 || res.status === 429) {
+            console.log(`[Script] ${m} meşgul (${res.status}), 5s bekleniyor...`);
+            await new Promise(r => setTimeout(r, 5000));
+            continue;
+          }
+          console.log(`[Script] ${m} geçersiz yanıt (${res.status}), sıradaki modele geçiliyor...`);
+          break;
+        } catch (e) {
+          console.log(`[Script] ${m} zaman aşımı/ağ hatası (deneme ${attempt}): ${e.message}`);
+          if (attempt < 2) await new Promise(r => setTimeout(r, 2500));
         }
-        if (res.status === 503 || res.status === 429) {
-          console.log(`[Script] ${m} meşgul (${res.status}), 3s bekleniyor...`);
-          await new Promise(r => setTimeout(r, 3000));
-          continue;
-        }
-        console.log(`[Script] ${m} geçersiz yanıt (${res.status}), sıradaki modele geçiliyor...`);
-        break;
-      } catch (e) {
-        console.log(`[Script] ${m} zaman aşımı/ağ hatası (deneme ${attempt}): ${e.message}`);
-        if (attempt < 2) await new Promise(r => setTimeout(r, 2000));
       }
+    }
+    if (round < 3) {
+      const waitMs = round * 20000;
+      console.log(`[Script] Tüm modeller geçici 503/429 verdi (tur ${round}/3) — ${waitMs / 1000}s sonra tekrar deneniyor...`);
+      await new Promise(r => setTimeout(r, waitMs));
     }
   }
   throw new Error('Gemini senaryo üretilemedi (tüm metin modelleri meşgul)');
