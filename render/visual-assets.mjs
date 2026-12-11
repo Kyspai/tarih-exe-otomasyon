@@ -38,7 +38,7 @@ export function buildRealMapSvg(mapCoords = {}) {
     for (const f of countries.features) {
       const d = pathGen(f);
       if (!d) continue;
-      landPaths += `<path d="${d}" fill="#C9B48B" stroke="#5A4228" stroke-width="2.2" stroke-linejoin="round"/>`;
+      landPaths += `<path d="${d}" fill="#2E2419" stroke="#C89B3C" stroke-width="2.0" stroke-linejoin="round"/>`;
     }
 
     const pt = projection([lon, lat]) || [width / 2, height / 2];
@@ -46,12 +46,12 @@ export function buildRealMapSvg(mapCoords = {}) {
     const py = pt[1].toFixed(1);
 
     return `<g transform="translate(82, 326)">
-      <rect x="0" y="0" width="${width}" height="${height}" fill="#1E3B4D"/>
-      <path d="${gratPath}" fill="none" stroke="rgba(255,245,220,0.12)" stroke-width="1.4" stroke-dasharray="6 6"/>
+      <rect x="0" y="0" width="${width}" height="${height}" fill="#0D1620"/>
+      <path d="${gratPath}" fill="none" stroke="rgba(212,168,67,0.14)" stroke-width="1.3" stroke-dasharray="6 6"/>
       ${landPaths}
       <!-- Exact Real-World Coordinate Target Pin -->
-      <circle cx="${px}" cy="${py}" r="42" fill="rgba(166,44,34,0.28)" stroke="#FFD95A" stroke-width="3"/>
-      <circle cx="${px}" cy="${py}" r="14" fill="#A62C22" stroke="#FFFDF7" stroke-width="4"/>
+      <circle cx="${px}" cy="${py}" r="46" fill="rgba(166,44,34,0.34)" stroke="#FFD95A" stroke-width="3.5"/>
+      <circle cx="${px}" cy="${py}" r="14" fill="#D93829" stroke="#FFFDF7" stroke-width="4"/>
     </g>`;
   } catch (e) {
     console.warn('⚠️ [Map] d3-geo harita oluşturulamadı, yedek harita kullanılacak:', e.message);
@@ -117,6 +117,63 @@ export async function fetchMultipleWikimediaArts(queries = [], maxCount = 4) {
     if (results.length >= maxCount) break;
     const uri = await searchOne(q);
     if (uri) results.push(uri);
+  }
+  return results;
+}
+
+// Generates up to 2 ultra-dramatic 9:16 vertical cinematic historical illustrations via Gemini Image API (v14 Thumbstop!)
+// Always gracefully falls back to [] if quota/rate-limit is hit so cloud builds never fail.
+export async function generateCinematicArts(prompts = [], apiKey, maxCount = 2) {
+  if (!apiKey) return [];
+  const cleanPrompts = (Array.isArray(prompts) ? prompts : [prompts])
+    .map(p => String(p || '').trim())
+    .filter(p => p.length >= 12)
+    .slice(0, maxCount);
+  if (!cleanPrompts.length) return [];
+
+  const imgModels = ['gemini-3.1-flash-image', 'gemini-2.5-flash-image', 'gemini-3.1-flash-lite-image'];
+  const results = [];
+
+  for (let i = 0; i < cleanPrompts.length; i++) {
+    const basePrompt = cleanPrompts[i];
+    const styledPrompt = `Vertical 9:16 portrait aspect ratio, epic dark cinematic historical film still, dramatic chiaroscuro volumetric lighting, rich obsidian shadows with warm torchlight gold and deep crimson highlights, museum-grade painterly realism, ultra-sharp focal subject in upper-center frame, NO text, NO letters, NO watermarks, NO borders: ${basePrompt}`;
+    let generated = null;
+
+    for (const model of imgModels) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+          signal: AbortSignal.timeout(32000),
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: styledPrompt }] }],
+            generationConfig: {
+              responseModalities: ['IMAGE'],
+              imageConfig: { aspectRatio: '9:16' }
+            }
+          })
+        });
+        if (!res.ok) {
+          if (res.status === 429 || res.status === 503) {
+            console.log(`⚠️ [AI Art #${i + 1}] ${model} meşgul (${res.status}), sıradaki modele geçiliyor...`);
+          }
+          continue;
+        }
+        const data = await res.json();
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        const imgPart = parts.find(p => p.inlineData?.data);
+        if (imgPart?.inlineData?.data) {
+          const mime = imgPart.inlineData.mimeType || 'image/png';
+          const kb = Math.round((imgPart.inlineData.data.length * 0.75) / 1024);
+          console.log(`🎨 [AI Art #${i + 1}] 9:16 sinematik kare üretildi (${model}, ${kb} KB)`);
+          generated = `data:${mime};base64,${imgPart.inlineData.data}`;
+          break;
+        }
+      } catch (e) {
+        console.log(`⚠️ [AI Art #${i + 1}] ${model} hata: ${e.message}`);
+      }
+    }
+    results.push(generated);
   }
   return results;
 }
