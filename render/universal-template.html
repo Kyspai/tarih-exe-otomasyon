@@ -18,7 +18,7 @@
   .tent-bg { background: repeating-linear-gradient(90deg, #3B2B1C 0px, #4E3925 46px, #2E2115 56px, #3B2B1C 62px); }
   .night-bg { background: radial-gradient(circle at 50% 28%, #283447 0%, #151C28 58%, #0B0F17 100%); }
 
-  .frame-border { position: absolute; inset: 24px; border: 4px solid rgba(40, 26, 14, 0.42); pointer-events: none; z-index: 18; }
+  .frame-border { position: absolute; inset: 18px; border: 2px solid rgba(212, 168, 67, 0.16); pointer-events: none; z-index: 18; }
   #camera-rig { position: absolute; inset: 0; z-index: 5; transform-origin: 540px 880px; }
   #particle-layer { position: absolute; inset: 0; z-index: 12; pointer-events: none; }
 
@@ -46,11 +46,11 @@
     text-align: center; z-index: 30; padding: 18px 24px; border-radius: 14px;
   }
   #subtitle-wrap.on-light { background: rgba(22, 14, 8, 0.76); box-shadow: 0 10px 30px rgba(0,0,0,0.30); }
-  #subtitle-wrap.on-dark { background: rgba(14, 9, 4, 0.54); }
+  #subtitle-wrap.on-dark { background: rgba(8, 6, 4, 0.68); box-shadow: 0 12px 36px rgba(0,0,0,0.55); border: 1px solid rgba(212, 168, 67, 0.22); }
   .sub-word {
-    display: inline-block; font-family: 'Georgia', serif; font-size: 48px; font-weight: 700;
-    line-height: 1.32; margin: 0 6px; color: rgba(255, 250, 240, 0.34);
-    text-shadow: 0 3px 12px rgba(0, 0, 0, 0.80);
+    display: inline-block; font-family: 'Georgia', serif; font-size: 52px; font-weight: 700;
+    line-height: 1.30; margin: 0 6px; color: rgba(255, 250, 240, 0.36);
+    text-shadow: 0 4px 16px rgba(0, 0, 0, 0.95);
   }
   .sub-word.active { color: #FFFDF7; transform: scale(1.07); }
   .sub-word.spoken { color: rgba(255, 252, 245, 0.92); }
@@ -385,7 +385,7 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
       ];
   const stype = sceneMap[sceneIndex] || 'cta_choice';
 
-  const isLight = (stype === 'scroll_letter' || stype === 'technical_diagram' || stype === 'risk_cards');
+  const isLight = (stype === 'scroll_letter' || stype === 'risk_cards');
   const isTent = (stype === 'balance_scale');
   const isNight = (stype === 'night_silhouette' || stype === 'tactical_map');
 
@@ -437,73 +437,69 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
 
   let svg = '';
 
-  // 0. 0.00s ANIMATED VISUAL HOOK QUESTION STAGE (ZERO Intro — Immediately illustrates the opening hook question!)
+  // 0. 0.00s FULL-BLEED 9:16 CINEMATIC THUMBSTOP HOOK (v14 — Zero Slide Box, Instant Visual Shock!)
   if (stype === 'hook_stamp') {
-    const sTop = spring(t, 0.0, 0.30);
-    const sStage = spring(t, 0.04, 0.38);
-    const sPill = spring(t, 0.36, 0.32);
-    const floatY = Math.sin(t * 3.4) * 11;
-    const pulseR = 290 + Math.sin(t * 4.5) * 26;
-    const qTilt = Math.sin(t * 4.2) * 8;
-    const hasRealArt = (ep.historicalImage && typeof ep.historicalImage === 'string' && ep.historicalImage.startsWith('data:image/'));
+    const sTop = spring(t, 0.0, 0.28);
+    const sStage = spring(t, 0.04, 0.36);
+    const sPill = spring(t, 0.32, 0.30);
+    const floatY = Math.sin(t * 3.4) * 10;
+    const heroImg = (Array.isArray(ep.aiImages) && ep.aiImages[0]) || (ep.historicalImage && ep.historicalImage.startsWith('data:image/') ? ep.historicalImage : null);
     const hasHookArt = (ep.hookSvg && typeof ep.hookSvg === 'string' && ep.hookSvg.trim().length > 30);
-    const roughFrame = roughRectMarkup(-448, -273, 896, 546, '#FFD95A', 3.5, 17);
-    const kbScale = (1.02 + Math.min(t, 4.5) * 0.036).toFixed(4);
+    const kbScale = (1.04 + Math.min(t, 4.5) * 0.032).toFixed(4);
+    const kbPanX = (Math.sin(t * 0.65) * 18).toFixed(1);
 
-    const visualCenter = hasRealArt
-      ? `<g transform="translate(540, ${(745 + floatY * 0.45).toFixed(1)}) scale(${sStage.toFixed(4)})">
-           <defs>
-             <clipPath id="hookArtClip"><rect x="-434" y="-258" width="868" height="516" rx="18"/></clipPath>
-           </defs>
-           <rect x="-445" y="-270" width="890" height="540" rx="22" fill="#140D07" stroke="#D4A843" stroke-width="5"/>
-           <g clip-path="url(#hookArtClip)">
-             <image href="${ep.historicalImage}" x="-434" y="-258" width="868" height="516" preserveAspectRatio="xMidYMid slice"
-                    transform="scale(${kbScale})" style="filter: sepia(0.22) contrast(1.12) brightness(0.95); transform-origin: 0px 0px;"/>
-             <rect x="-434" y="-258" width="868" height="516" fill="url(#hookAura)" opacity="0.28"/>
-           </g>
-           ${roughFrame}
-         </g>`
-      : hasHookArt
-      ? `<g transform="translate(540, ${(745 + floatY).toFixed(1)}) scale(${(sStage * (1.03 + Math.min(t, 4) * 0.032)).toFixed(4)})">
-           <rect x="-445" y="-270" width="890" height="540" rx="24" fill="rgba(20,13,7,0.92)" stroke="#FFD95A" stroke-width="6"/>
-           <rect x="-431" y="-256" width="862" height="512" rx="18" fill="#F4EAD5" stroke="rgba(90,66,40,0.40)" stroke-width="2.5"/>
-           <svg x="-400" y="-240" width="800" height="480" viewBox="0 0 700 420">${ep.hookSvg}</svg>
-           ${roughFrame}
-         </g>`
-      : `${drawCharacterSVG({ x: 540, y: 800, scale: 1.62 * sStage, archetype: ep.characterArchetype || 'ottoman_young', expr: 'shock', bob: floatY * 0.6, blink: (t % 2.1) > 1.98, talk: t, badge: '?' })}`;
-
-    svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920">
-      <defs>
-        <radialGradient id="hookAura" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#E3B84F" stop-opacity="0.34"/>
-          <stop offset="65%" stop-color="#A62C22" stop-opacity="0.14"/>
-          <stop offset="100%" stop-color="#140D07" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-      <!-- Pulsing Spotlight Aura Behind Animated Hook Visual -->
-      <circle cx="540" cy="745" r="${pulseR.toFixed(0)}" fill="url(#hookAura)"/>
-
-      <!-- Compact Archival Top Eyebrow (Year + Title) -->
-      <g transform="translate(540, 235) scale(${sTop})">
-        <text x="0" y="0" text-anchor="middle" font-family="Consolas,monospace" font-size="30" font-weight="700" fill="#E3B84F" letter-spacing="6">${esc(ep.year)}  •  ${esc(ep.location || 'TARİH.EXE')}</text>
-        <text x="0" y="64" text-anchor="middle" font-family="Georgia,serif" font-size="56" font-weight="700" fill="#FFF8EA" letter-spacing="3">${esc(ep.shortTitle)}</text>
-      </g>
-
-      <!-- Live Animated Hook Question Visual -->
-      ${visualCenter}
-
-      <!-- Animated Floating Question Mark Badge (Top-Right of Visual Stage) -->
-      <g transform="translate(895, ${(530 - floatY * 0.7).toFixed(1)}) rotate(${qTilt.toFixed(1)}) scale(${sPill})">
-        <circle cx="0" cy="0" r="64" fill="#A62C22" stroke="#FFD95A" stroke-width="6"/>
-        <text x="0" y="25" text-anchor="middle" font-family="Georgia,serif" font-size="76" font-weight="700" fill="#FFFDF7">?</text>
-      </g>
-
-      <!-- Crisp Crimson Hook Accent Pill Below Visual -->
-      <g transform="translate(540, 1110) scale(${sPill})">
-        <rect x="-350" y="-44" width="700" height="88" rx="44" fill="#9A251D" stroke="#FFD95A" stroke-width="4"/>
-        <text x="0" y="15" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="42" font-weight="700" fill="#FFFDF7" letter-spacing="5">${esc(ep.hookStamp)}</text>
-      </g>
-    </svg>`;
+    if (heroImg) {
+      svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920">
+        <defs>
+          <linearGradient id="cineVig0" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#080604" stop-opacity="0.88"/>
+            <stop offset="22%" stop-color="#080604" stop-opacity="0.24"/>
+            <stop offset="62%" stop-color="#080604" stop-opacity="0.22"/>
+            <stop offset="86%" stop-color="#080604" stop-opacity="0.86"/>
+            <stop offset="100%" stop-color="#080604" stop-opacity="0.96"/>
+          </linearGradient>
+          <filter id="txtShadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000000" flood-opacity="0.92"/>
+          </filter>
+        </defs>
+        <!-- Full-Bleed Edge-to-Edge 9:16 Cinematic Visual -->
+        <image href="${heroImg}" x="0" y="0" width="1080" height="1920" preserveAspectRatio="xMidYMid slice"
+               transform="translate(${kbPanX}, 0) scale(${kbScale})" style="filter: contrast(1.12) saturate(1.06); transform-origin: 540px 960px;"/>
+        <rect x="0" y="0" width="1080" height="1920" fill="url(#cineVig0)"/>
+        <!-- Bold Top Archival Eyebrow & Title -->
+        <g transform="translate(540, 210) scale(${sTop})" filter="url(#txtShadow)">
+          <rect x="-280" y="-36" width="560" height="48" rx="24" fill="rgba(12,9,6,0.72)" stroke="#E3B84F" stroke-width="2.5"/>
+          <text x="0" y="-3" text-anchor="middle" font-family="Consolas,monospace" font-size="26" font-weight="700" fill="#FFD95A" letter-spacing="5">${esc(ep.year)}  •  ${esc(ep.location || 'TARİH.EXE')}</text>
+          <text x="0" y="76" text-anchor="middle" font-family="Georgia,serif" font-size="64" font-weight="700" fill="#FFFDF7" letter-spacing="2">${esc(ep.shortTitle)}</text>
+        </g>
+        <!-- Bold Crimson Hook Stamp Pill -->
+        <g transform="translate(540, 1170) scale(${sPill})" filter="url(#txtShadow)">
+          <rect x="-350" y="-44" width="700" height="88" rx="44" fill="rgba(166,34,26,0.92)" stroke="#FFD95A" stroke-width="4"/>
+          <text x="0" y="15" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="44" font-weight="700" fill="#FFFDF7" letter-spacing="5">${esc(ep.hookStamp)}</text>
+        </g>
+      </svg>`;
+    } else {
+      const roughFrame = roughRectMarkup(-448, -273, 896, 546, '#FFD95A', 3.5, 17);
+      const visualCenter = hasHookArt
+        ? `<g transform="translate(540, ${(745 + floatY).toFixed(1)}) scale(${(sStage * (1.03 + Math.min(t, 4) * 0.032)).toFixed(4)})">
+             <rect x="-445" y="-270" width="890" height="540" rx="24" fill="rgba(20,13,7,0.92)" stroke="#FFD95A" stroke-width="6"/>
+             <rect x="-431" y="-256" width="862" height="512" rx="18" fill="#1E1610" stroke="rgba(212,168,67,0.35)" stroke-width="2.5"/>
+             <svg x="-400" y="-240" width="800" height="480" viewBox="0 0 700 420">${ep.hookSvg}</svg>
+             ${roughFrame}
+           </g>`
+        : `${drawCharacterSVG({ x: 540, y: 800, scale: 1.62 * sStage, archetype: ep.characterArchetype || 'ottoman_young', expr: 'shock', bob: floatY * 0.6, blink: (t % 2.1) > 1.98, talk: t, badge: '?' })}`;
+      svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920">
+        <g transform="translate(540, 235) scale(${sTop})">
+          <text x="0" y="0" text-anchor="middle" font-family="Consolas,monospace" font-size="30" font-weight="700" fill="#E3B84F" letter-spacing="6">${esc(ep.year)}  •  ${esc(ep.location || 'TARİH.EXE')}</text>
+          <text x="0" y="64" text-anchor="middle" font-family="Georgia,serif" font-size="56" font-weight="700" fill="#FFF8EA" letter-spacing="3">${esc(ep.shortTitle)}</text>
+        </g>
+        ${visualCenter}
+        <g transform="translate(540, 1110) scale(${sPill})">
+          <rect x="-350" y="-44" width="700" height="88" rx="44" fill="#9A251D" stroke="#FFD95A" stroke-width="4"/>
+          <text x="0" y="15" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="42" font-weight="700" fill="#FFFDF7" letter-spacing="5">${esc(ep.hookStamp)}</text>
+        </g>
+      </svg>`;
+    }
   }
 
   // 1. HORIZONTAL TIMELINE SLIDER (New!)
@@ -534,30 +530,32 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
     </svg>`;
   }
 
-  // 2. EXPRESSIVE CHARACTER OR REAL HISTORICAL PORTRAIT PAINTING (Hybrid Vox!)
+  // 2. FULL-BLEED HISTORICAL PORTRAIT OR 2D CHARACTER (v14 Dark Cinematic!)
   else if (stype === 'character_portrait') {
-    const sC = spring(t, 0.08, 0.42), sTag = spring(t, 0.25, 0.36);
-    const art1 = (Array.isArray(ep.historicalImages) && ep.historicalImages[1]) ? ep.historicalImages[1] : null;
+    const sC = spring(t, 0.08, 0.42), sTag = spring(t, 0.20, 0.34);
+    const art1 = (Array.isArray(ep.historicalImages) && (ep.historicalImages[1] || ep.historicalImages[0])) || null;
     if (art1) {
-      const kb = (1.02 + Math.min(t, 4.5) * 0.032).toFixed(4);
-      const panX = (Math.sin(t * 0.8) * 14).toFixed(1);
-      const rBorder = roughRectMarkup(-438, -328, 876, 656, '#E3B84F', 3.5, 29);
+      const kb = (1.05 + Math.min(t, 4.5) * 0.032).toFixed(4);
+      const panX = (Math.sin(t * 0.75) * 20).toFixed(1);
       svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920">
-        <g transform="translate(540, 265) scale(${sTag})">
-          <rect x="-370" y="-46" width="740" height="92" rx="12" fill="#1F160E" stroke="#D4A843" stroke-width="4"/>
-          <text x="0" y="15" text-anchor="middle" font-family="Georgia,serif" font-size="44" font-weight="700" fill="#E3B84F" letter-spacing="4">${esc(ep.characterName)}</text>
+        <defs>
+          <linearGradient id="cineVig1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#080604" stop-opacity="0.86"/>
+            <stop offset="22%" stop-color="#080604" stop-opacity="0.18"/>
+            <stop offset="65%" stop-color="#080604" stop-opacity="0.22"/>
+            <stop offset="88%" stop-color="#080604" stop-opacity="0.88"/>
+            <stop offset="100%" stop-color="#080604" stop-opacity="0.96"/>
+          </linearGradient>
+        </defs>
+        <image href="${art1}" x="0" y="0" width="1080" height="1920" preserveAspectRatio="xMidYMid slice"
+               transform="translate(${panX}, 0) scale(${kb})" style="filter: sepia(0.14) contrast(1.14) brightness(0.92); transform-origin: 540px 960px;"/>
+        <rect x="0" y="0" width="1080" height="1920" fill="url(#cineVig1)"/>
+        <g transform="translate(540, 235) scale(${sTag})">
+          <rect x="-390" y="-48" width="780" height="96" rx="14" fill="rgba(12,9,6,0.82)" stroke="#E3B84F" stroke-width="3.5"/>
+          <text x="0" y="16" text-anchor="middle" font-family="Georgia,serif" font-size="46" font-weight="700" fill="#FFD95A" letter-spacing="4">${esc(ep.characterName)}</text>
         </g>
-        <g transform="translate(540, 745) scale(${sC.toFixed(4)})">
-          <defs><clipPath id="artClip1"><rect x="-426" y="-316" width="852" height="632" rx="18"/></clipPath></defs>
-          <rect x="-435" y="-325" width="870" height="650" rx="22" fill="#140D07" stroke="#D4A843" stroke-width="5"/>
-          <g clip-path="url(#artClip1)">
-            <image href="${art1}" x="-426" y="-316" width="852" height="632" preserveAspectRatio="xMidYMid slice"
-                   transform="translate(${panX}, 0) scale(${kb})" style="filter: sepia(0.18) contrast(1.10); transform-origin: 0px 0px;"/>
-          </g>
-          ${rBorder}
-        </g>
-        <g transform="translate(540, 1140) scale(${spring(t, 0.45, 0.34)})">
-          <rect x="-260" y="-34" width="520" height="68" rx="34" fill="rgba(166,44,34,0.92)" stroke="#FFD95A" stroke-width="3"/>
+        <g transform="translate(540, 1170) scale(${spring(t, 0.38, 0.32)})">
+          <rect x="-280" y="-34" width="560" height="68" rx="34" fill="rgba(166,34,26,0.92)" stroke="#FFD95A" stroke-width="3"/>
           <text x="0" y="11" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="30" font-weight="700" fill="#FFFDF7" letter-spacing="4">${esc(ep.year)} • ${esc(ep.location || 'ARŞİV')}</text>
         </g>
       </svg>`;
@@ -726,46 +724,67 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
       </g>`;
     }
 
-    const art2 = (Array.isArray(ep.historicalImages) && ep.historicalImages[2]) ? ep.historicalImages[2] : null;
+    const art2 = (Array.isArray(ep.aiImages) && ep.aiImages[1]) || (Array.isArray(ep.historicalImages) && (ep.historicalImages[2] || ep.historicalImages[0])) || null;
     const customArt = (ep.diagramSvg && typeof ep.diagramSvg === 'string' && ep.diagramSvg.trim().length > 30)
       ? ep.diagramSvg
       : fallbackDiagramArt(ep);
-    const diagRough = roughRectMarkup(-414, -254, 828, 508, '#5A4228', 3.2, 53);
+    const l1Fast = spring(t, 0.25, 0.32), l2Fast = spring(t, 0.58, 0.32), l3Fast = spring(t, 0.90, 0.32);
 
-    svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920">
-      <g transform="translate(540, 230) scale(${sT})">
-        <text x="0" y="0" text-anchor="middle" font-family="Georgia,serif" font-size="60" font-weight="700" fill="#2A1D12" letter-spacing="5">${esc(ep.diagramTitle || 'STRATEJİK KESİT')}</text>
-        <text x="0" y="48" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-style="italic" fill="#5A4530">plan &amp; teknik analiz</text>
-      </g>
-      <!-- Archival Museum / Blueprint Technical Frame -->
-      <g transform="translate(540, 610) scale(${sArt})">
-        <rect x="-410" y="-250" width="820" height="500" rx="18" fill="#F4EAD5" stroke="#5A4228" stroke-width="6"/>
-        ${art2 ? `
-          <defs><clipPath id="artClip2"><rect x="-396" y="-236" width="792" height="472" rx="12"/></clipPath></defs>
-          <g clip-path="url(#artClip2)">
-            <image href="${art2}" x="-396" y="-236" width="792" height="472" preserveAspectRatio="xMidYMid slice"
-                   transform="scale(${(1.02 + Math.min(t, 4) * 0.03).toFixed(4)})" style="filter: sepia(0.20) contrast(1.12); transform-origin: 0px 0px;"/>
-          </g>
-        ` : `
-          <rect x="-394" y="-234" width="788" height="468" rx="12" fill="none" stroke="rgba(90,66,40,0.28)" stroke-width="2" stroke-dasharray="10 8"/>
-          <line x1="-394" y1="0" x2="394" y2="0" stroke="rgba(90,66,40,0.14)" stroke-width="2"/>
-          <line x1="0" y1="-234" x2="0" y2="234" stroke="rgba(90,66,40,0.14)" stroke-width="2"/>
+    if (art2) {
+      const kb2 = (1.04 + Math.min(t, 4.5) * 0.034).toFixed(4);
+      svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920">
+        <defs>
+          <linearGradient id="cineVig2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#080604" stop-opacity="0.88"/>
+            <stop offset="22%" stop-color="#080604" stop-opacity="0.22"/>
+            <stop offset="56%" stop-color="#080604" stop-opacity="0.35"/>
+            <stop offset="86%" stop-color="#080604" stop-opacity="0.90"/>
+            <stop offset="100%" stop-color="#080604" stop-opacity="0.96"/>
+          </linearGradient>
+        </defs>
+        <image href="${art2}" x="0" y="0" width="1080" height="1920" preserveAspectRatio="xMidYMid slice"
+               transform="scale(${kb2})" style="filter: contrast(1.14) brightness(0.88); transform-origin: 540px 960px;"/>
+        <rect x="0" y="0" width="1080" height="1920" fill="url(#cineVig2)"/>
+        <g transform="translate(540, 225) scale(${sT})">
+          <text x="0" y="0" text-anchor="middle" font-family="Georgia,serif" font-size="60" font-weight="700" fill="#FFD95A" letter-spacing="4">${esc(ep.diagramTitle || 'GİZLİ DETAY')}</text>
+          <text x="0" y="46" text-anchor="middle" font-family="Consolas,monospace" font-size="26" fill="rgba(255,248,234,0.78)" letter-spacing="4">KRİTİK KIRILMA ANALİZİ</text>
+        </g>
+        <!-- 3 Crisp Dark-Glass Animated Tactical Callout Pills -->
+        ${items.slice(0, 3).map((lbl, idx) => {
+          const sc = idx === 0 ? l1Fast : idx === 1 ? l2Fast : l3Fast;
+          const yPos = 945 + idx * 94;
+          return `<g transform="translate(540, ${yPos}) scale(${sc})">
+            <rect x="-390" y="-36" width="780" height="72" rx="14" fill="${idx === 1 ? 'rgba(166,34,26,0.90)' : 'rgba(12,9,6,0.84)'}" stroke="#FFD95A" stroke-width="3"/>
+            <circle cx="-342" cy="0" r="17" fill="#FFD95A"/>
+            <text x="-342" y="7" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="22" font-weight="700" fill="#120D08">${idx + 1}</text>
+            <text x="12" y="12" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="34" font-weight="700" fill="#FFFDF7" letter-spacing="2">${esc(String(lbl || '').toLocaleUpperCase('tr-TR'))}</text>
+          </g>`;
+        }).join('')}
+      </svg>`;
+    } else {
+      const diagRough = roughRectMarkup(-414, -254, 828, 508, '#D4A843', 3.2, 53);
+      svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920">
+        <g transform="translate(540, 230) scale(${sT})">
+          <text x="0" y="0" text-anchor="middle" font-family="Georgia,serif" font-size="60" font-weight="700" fill="#FFD95A" letter-spacing="5">${esc(ep.diagramTitle || 'STRATEJİK KESİT')}</text>
+          <text x="0" y="48" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-style="italic" fill="rgba(255,248,234,0.75)">plan &amp; teknik analiz</text>
+        </g>
+        <g transform="translate(540, 610) scale(${sArt})">
+          <rect x="-410" y="-250" width="820" height="500" rx="18" fill="#1B140E" stroke="#D4A843" stroke-width="5"/>
           <svg x="-350" y="-210" width="700" height="420" viewBox="0 0 700 420">${customArt}</svg>
-        `}
-        ${diagRough}
-      </g>
-      <!-- 3 Crisp Animated Analysis Callout Pills -->
-      ${items.slice(0, 3).map((lbl, idx) => {
-        const sc = idx === 0 ? l1 : idx === 1 ? l2 : l3;
-        const yPos = 955 + idx * 96;
-        return `<g transform="translate(540, ${yPos}) scale(${sc})">
-          <rect x="-380" y="-36" width="760" height="72" rx="12" fill="${idx === 1 ? '#A62C22' : '#2A1D12'}" stroke="#D4A843" stroke-width="3"/>
-          <circle cx="-335" cy="0" r="16" fill="#FFD95A"/>
-          <text x="-335" y="7" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="22" font-weight="700" fill="#1F160E">${idx + 1}</text>
-          <text x="12" y="12" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="34" font-weight="700" fill="#FFFDF7" letter-spacing="2">${esc(String(lbl || '').toLocaleUpperCase('tr-TR'))}</text>
-        </g>`;
-      }).join('')}
-    </svg>`;
+          ${diagRough}
+        </g>
+        ${items.slice(0, 3).map((lbl, idx) => {
+          const sc = idx === 0 ? l1Fast : idx === 1 ? l2Fast : l3Fast;
+          const yPos = 955 + idx * 96;
+          return `<g transform="translate(540, ${yPos}) scale(${sc})">
+            <rect x="-380" y="-36" width="760" height="72" rx="12" fill="${idx === 1 ? '#A62C22' : '#1A120B'}" stroke="#D4A843" stroke-width="3"/>
+            <circle cx="-335" cy="0" r="16" fill="#FFD95A"/>
+            <text x="-335" y="7" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="22" font-weight="700" fill="#1F160E">${idx + 1}</text>
+            <text x="12" y="12" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="34" font-weight="700" fill="#FFFDF7" letter-spacing="2">${esc(String(lbl || '').toLocaleUpperCase('tr-TR'))}</text>
+          </g>`;
+        }).join('')}
+      </svg>`;
+    }
   }
 
   // 6. ANIMATED ODOMETER COUNTER & RACING BAR CHART (New!)
@@ -982,11 +1001,13 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
     </svg>`;
   }
 
-  // 12. INTERACTIVE CTA (v13) — Zero-Friction "1 Mİ, 2 Mİ?" Fast-Pop Cards (No "A mı B mi?")
+  // 12. INTERACTIVE CTA (v14) — Zero-Friction "1 Mİ, 2 Mİ?" over Dimmed Cinematic Backdrop
   else {
     const sT = spring(t, 0.04, 0.34), sA = spring(t, 0.22, 0.34), sB = spring(t, 0.55, 0.34), sC = spring(t, 0.88, 0.32);
     const pillPulse = 1 + Math.sin(t * 7.5) * 0.025;
+    const bgCta = (Array.isArray(ep.aiImages) && ep.aiImages[0]) || (ep.historicalImage && ep.historicalImage.startsWith('data:image/') ? ep.historicalImage : null);
     svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920">
+      ${bgCta ? `<image href="${bgCta}" x="0" y="0" width="1080" height="1920" preserveAspectRatio="xMidYMid slice" opacity="0.24" style="filter: blur(4px) brightness(0.75);"/>` : ''}
       <g transform="translate(540, 340) scale(${sT})">
         <text x="0" y="0" text-anchor="middle" font-family="Georgia,serif" font-size="88" font-weight="700" fill="#E3B84F" letter-spacing="4">1 Mİ, 2 Mİ?</text>
         <line x1="-220" y1="36" x2="220" y2="36" stroke="#D4A843" stroke-width="5" opacity="0.75"/>
