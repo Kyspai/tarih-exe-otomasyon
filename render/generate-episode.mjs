@@ -5,7 +5,7 @@ import dns from 'dns';
 import net from 'net';
 import fs from 'fs';
 import path from 'path';
-import { buildRealMapSvg, fetchMultipleWikimediaArts } from './visual-assets.mjs';
+import { buildRealMapSvg, fetchMultipleWikimediaArts, generateCinematicArts } from './visual-assets.mjs';
 
 try { dns.setDefaultResultOrder('ipv4first'); } catch {}
 try { if (typeof net.setDefaultAutoSelectFamily === 'function') net.setDefaultAutoSelectFamily(false); } catch {}
@@ -81,27 +81,30 @@ async function generateScriptJSON(topic) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error('GEMINI_API_KEY eksik');
 
-  const prompt = `Sen "tarih.exe" adlı viral (100K+ izlenme hedefli), 25-33 saniyelik 2D belgesel dikey video kanalının baş senaristisin.
-VİRAL HOOK & RETENTION KURALLARI (v13 — 10K+ HEDEFİ, ZORUNLU):
-1. Cümle 1 (İLK 0.5 SN HOOK — 6 KALIPI ÇEŞİTLENDİR): ASLA "1518'de...", "Tarihte...", "Bir gün..." gibi ansiklopedi girişi yapma! İlk kelime doğrudan şok, sayı, lider veya sahne olsun. Her videoda aynı soru kalıbını tekrarlamak yerine şu 6 mekanizmadan konuya en keskin uyanı seç (kafanda 3 aday kur, yabancı birini 0.5 saniyede durduracak en somut olanı yaz):
-   - Sonucu Göster: "İki saatte koca bir krallığı haritadan sildi."
-   - Sayı ile Başla: "Otuz yedi fil, dondurucu Alpler, tek bir çılgın plan."
-   - Ters Hüküm: "Herkes bu savaşı kılıçla kazandı sanıyor, tamamen yanlış."
-   - Sahne: "Gece yarısı kapının önünde dev bir tahta at duruyordu."
-   - Kıyas: "Yüz bin kişilik orduya karşı sadece iki saat."
-   - Gizli Gerçek: "Atatürk'ün o gece verdiği emrin asıl sebebi başkaydı."
+  const prompt = `Sen "tarih.exe" adlı viral (100K+ izlenme hedefli), 25-32 saniyelik karanlık sinematik dikey tarih belgeseli kanalının baş senaristisin.
+VİRAL HOOK, MERAK DÜĞÜMÜ & PLOT TWIST KURALLARI (v14 — 10K-100K HEDEFİ, ZORUNLU):
+1. Cümle 1 (İLK 0.5 SN MERAK DÜĞÜMÜ / OPEN LOOP — SONUCU ASLA BAŞTAN SÖYLEME!): ASLA "1518'de...", "Tarihte...", "Bir gün..." gibi ansiklopedi girişi yapma VE olayı özetleme! İzleyicinin beynine cevabı son 5 saniyeye kadar saklanacak bir GİZEM / TUHAF DETAY / TERS HÜKÜM at (kafanda 3 aday kur, yabancı birini 0.5 saniyede durduracak en çarpıcı olanı seç):
+   - Gizli Detay: "Fatih'in o gece askerlerine verdiği tuhaf emir olmasaydı İstanbul düşmeyecekti."
+   - Ters Hüküm: "Herkes bu savaşı kılıçla kazandı sanıyor, gerçek tamamen farklı."
+   - Şok Sahne: "Savaş sabahı komutan ordusuna kendi gemilerini yakma emri verdi."
+   - Kıyas & Gerilim: "Yüz bin kişiye karşı tek bir garip plan bütün tarihi çevirdi."
 2. "AI YAZMIŞ" İŞARETLERİ YASAK: ASLA uzun tire (—), "delilik mi deha mı", "tarihin akışını değiştirdi", "X ile Y arasındaki fark" gibi yapay AI klişeleri kullanma! Belirsiz sıfatlar ("büyük risk", "çok zor") yerine SOMUT SAYI/DETAY yaz ("13 gün susuz çöl", "2 saatte biten savaş").
-3. Cümle 4 (MİCRO-HOOK): İzleyiciyi ortada ekrana kilitleyen somut bir kırılma cümlesi koy.
-4. Cümle 7 (SIFIR EFORLU 1/2 YORUM CTA + KESİNTİSİZ LOOP): ASLA "A mı, B mi?" deme ve uzun cevap gerektiren kibar soru sorma! Ekrandaki 1 ve 2 kartlarıyla birebir eşleşen, izleyicinin tek tuşla cevaplayacağı KUTUPLAŞTIRICI bir seçim sun VE cümleyi MUTLAKA "yorumlara yaz!" ile bitir (Örn: "Fatih için bir, Yavuz için iki; sadece rakamı yorumlara yaz!" veya "Haklıysa bir, hatalıysa iki; sadece rakamı yorumlara yaz!"). Böylece izleyici 1 saniyede rakam yazıp tartışmaya girer ve video anında Cümle 1'e döngüyle bağlanır.
-5. HIZ & DİL (GERÇEK 25-32 SN HEDEFİ — ZORUNLU): Her cümle AŞIRI KISA ve VURUCU olsun (**6-8 kelime**, TAM OLARAK 7 cümle = toplam ~45-54 kelime = **25-32 saniye**, ASLA 35 saniyeyi geçme!). Cümleler içinde ASLA "MÖ" veya "MS" kısaltması yazma — mutlaka "Milattan Önce" / "Milattan Sonra" diye açık yaz! Türkçe yazım hatası ASLA yapma.
-6. TUTARLILIK & KAPAK-BAŞLIK KURALI: Ekranda görünen metinler (hookStamp, diagramTitle, optionATitle, optionBTitle) ilgili cümledeki anlamla %100 tutarlı olsun; optionATitle = "1" seçeneği, optionBTitle = "2" seçeneği olarak Cümle 7 ile birebir örtüşsün; hookStamp, youtubeTitle'ı tekrar etmesin.
+3. Cümle 4 (MİCRO-HOOK — GERİLİMİ ZİRVEYE TAŞI): "Ama kimsenin hesaba katmadığı tek bir detay vardı..." gibi ortada izleyiciyi kilitleyen bir kırılma koy, büyük cevabı Cümle 6'ya kadar sakla!
+4. Cümle 6 (22. SANİYEDE BÜYÜK TERS KÖŞE / CEVAP!): 1. cümlede açtığın merak düğümünü TAM BURADA patlat! İzleyici "oha gerçekten mi" desin.
+5. Cümle 7 (SIFIR EFORLU 1/2 YORUM CTA + KESİNTİSİZ LOOP): ASLA "A mı, B mi?" deme ve uzun cevap gerektiren kibar soru sorma! Ekrandaki 1 ve 2 kartlarıyla birebir eşleşen, izleyicinin tek tuşla cevaplayacağı KUTUPLAŞTIRICI bir seçim sun VE cümleyi MUTLAKA "yorumlara yaz!" ile bitir (Örn: "Fatih için bir, Yavuz için iki; sadece rakamı yorumlara yaz!" veya "Haklıysa bir, hatalıysa iki; sadece rakamı yorumlara yaz!").
+6. HIZ & DİL (GERÇEK 25-32 SN HEDEFİ — ZORUNLU): Her cümle AŞIRI KISA ve VURUCU olsun (**6-8 kelime**, TAM OLARAK 7 cümle = toplam ~45-54 kelime = **25-32 saniye**, ASLA 35 saniyeyi geçme!). Cümleler içinde ASLA "MÖ" veya "MS" kısaltması yazma — mutlaka "Milattan Önce" / "Milattan Sonra" diye açık yaz! Türkçe yazım hatası ASLA yapma.
+7. TUTARLILIK & KAPAK-BAŞLIK KURALI: Ekranda görünen metinler (hookStamp, diagramTitle, optionATitle, optionBTitle) ilgili cümledeki anlamla %100 tutarlı olsun; optionATitle = "1" seçeneği, optionBTitle = "2" seçeneği olarak Cümle 7 ile birebir örtüşsün; hookStamp, youtubeTitle'ı tekrar etmesin.
 Konu: "${topic}"
 
 SADECE geçerli bir JSON döndür (markdown kod bloğu olmadan). Tam olarak şu alanları doldur (Türkçe, akıcı, vurucu, tarihsel olarak doğru, sıfır yazım hatası):
 {
   "year": "Olayın yılı (ekran rozeti için kısa, örn. MÖ 333 veya 1517)",
   "shortTitle": "Kısa büyük harf başlık (maks 24 karakter)",
-  "hookStamp": "2-3 kelimelik büyük harf damga (örn. İMKANSIZ RİSK)",
+  "hookStamp": "2-3 kelimelik büyük harf damga (örn. GİZLİ EMİR)",
+  "aiImagePrompts": [
+    "Ultra-dramatic 9:16 historical cinematic scene in English illustrating Sentence 1 opening hook (e.g. 'Ottoman sultan standing on misty night hilltop overlooking burning wooden ships carried over hills toward Constantinople walls, glowing torches, dramatic storm clouds')",
+    "Ultra-dramatic 9:16 historical cinematic scene in English illustrating Sentence 4/6 climax twist (e.g. 'Close-up cinematic shot of ancient war map and glowing iron chain across dark harbor water under fiery crimson sky, soldiers marching in shadows')"
+  ],
   "hookSvg": "0.00 saniyede Cümle 1'de sorulan açılış sorusunu görsel olarak canlandıran, SADECE <g>, <path>, <rect>, <circle>, <ellipse>, <polygon>, <line> etiketlerinden oluşan çarpıcı 2D vektör SVG sahnesi (0..700 x 0..420 koordinat aralığında, renk paleti: #2A1D12, #5A4530, #9E825E, #D4A843, #A62C22, #2E596E, #FAF6EE; <svg>, <text>, <script> kullanma!)",
   "location": "Şehir veya bölge adı (büyük harf)",
   "mapCoords": { "lat": 45.2, "lon": 6.8, "zoom": 4.5 },
@@ -142,12 +145,12 @@ SADECE geçerli bir JSON döndür (markdown kod bloğu olmadan). Tam olarak şu 
   "youtubeTags": ["konuya özel 10-12 adet Türkçe YouTube SEO etiketi", "tarih", "tarih shorts", "belgesel", "animasyon", "tarihexe"],
   "socialCaption": "1 cümlelik şok özet + '[1. somut seçenek] için 1, [2. somut seçenek] için 2 — sadece rakam yaz 👇' (ASLA 'A mı B mi' yazma!) + konuya özel 7-9 hashtag (#tarih #tarihexe #senneyapardın #shorts dahil)",
   "sentences": [
-    "Cümle 1 (Hook): İzleyiciyi ilk 0.5 saniyede kilitleyen şok edici gerçek, sayı veya sahne",
-    "Cümle 2 (Ana Karakter): Başroldeki ünlü liderin hedefi ve tarihsel anı",
-    "Cümle 3 (Taktik Harita): Sahadaki cesur askeri veya stratejik hamle",
-    "Cümle 4 (Teknik Kesit): Planın arkasındaki şaşırtıcı kırılma/mekanizma (diagramSvg ile birebir örtüşsün!)",
-    "Cümle 5 (Canlı Veri): İki taraf arasındaki çarpıcı sayısal güç farkı",
-    "Cümle 6 (Büyük İkilem & Sonuç): Kader anındaki dev karar ve tarihi değiştiren şok sonuç",
+    "Cümle 1 (0.00s Open Loop Hook): Sonucu söylemeden izleyiciyi 0.5 saniyede durduran gizli detay, tuhaf emir veya ters hüküm",
+    "Cümle 2 (İmkânsız Engel): Başroldeki ünlü liderin önündeki kesin ölüm/yenilgi durumu (somut sayıyla)",
+    "Cümle 3 (Taktik Harita): Herkesin beklediğinin tam tersi yapılan cesur hamle",
+    "Cümle 4 (Micro-Hook / Gizli Mekanizma): Kimsenin hesaba katmadığı kritik detay — büyük cevabı hâlâ sakla!",
+    "Cümle 5 (Canlı Veri): İki taraf arasındaki çarpıcı sayısal güç uçurumu",
+    "Cümle 6 (22. Saniye Plot Twist / Büyük Cevap): 1. cümledeki merak düğümünü patlatan şok edici gerçek sonuç!",
     "Cümle 7 (Tek-Tuş 1/2 Yorum CTA): [1. somut seçenek] için bir, [2. somut seçenek] için iki; sadece rakamı yorumlara yaz! (ASLA 'A mı B mi' deme, 6-9 kelime, hızlı bitir!)"
   ]
 }`;
@@ -606,14 +609,25 @@ async function main() {
   ep.hookSvg = sanitizeSvg(ep.hookSvg);
   ep.diagramSvg = sanitizeSvg(ep.diagramSvg);
 
-  // Build real geographic cartographic map (d3-geo + world-atlas) & fetch 3-4 DISTINCT Public Domain historical paintings (Hybrid Vox Documentary!)
+  // Build real geographic cartographic map (d3-geo + world-atlas), generate 2 AI 9:16 cinematic keyframes (v14!), & fetch 4 Wikimedia paintings
   ep.realMapSvg = buildRealMapSvg(ep.mapCoords);
   const wikiQueries = Array.isArray(ep.wikimediaQueries) && ep.wikimediaQueries.length
     ? ep.wikimediaQueries
     : [ep.wikimediaQuery || TOPIC];
-  ep.historicalImages = await fetchMultipleWikimediaArts(wikiQueries, 4);
-  ep.historicalImage = ep.historicalImages[0] || null;
-  console.log(`🏛️ [Vox] Wikimedia kamu malı tablo sayısı: ${ep.historicalImages.length}/4`);
+  const aiPrompts = Array.isArray(ep.aiImagePrompts) && ep.aiImagePrompts.length
+    ? ep.aiImagePrompts
+    : [
+        `Dramatic 9:16 historical cinema scene of ${TOPIC}, epic dark atmosphere, volumetric torchlight, no text`,
+        `Intense 9:16 historical battle climax of ${TOPIC}, glowing embers and shadows, dramatic oil painting realism, no text`
+      ];
+  const [aiImages, wikiImages] = await Promise.all([
+    generateCinematicArts(aiPrompts, process.env.GEMINI_API_KEY, 2),
+    fetchMultipleWikimediaArts(wikiQueries, 4)
+  ]);
+  ep.aiImages = aiImages;
+  ep.historicalImages = wikiImages;
+  ep.historicalImage = aiImages[0] || wikiImages[0] || null;
+  console.log(`🏛️ [v14 Sinematik] AI 9:16 Kare: ${aiImages.filter(Boolean).length}/2 | Wikimedia Tablo: ${wikiImages.length}/4`);
 
   // Enforce decisionVariant diversity (prevent Gemini from defaulting to 'scale' on every video!)
   const nonScaleVariants = ['crossroads', 'chess', 'hourglass'];
