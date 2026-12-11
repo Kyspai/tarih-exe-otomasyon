@@ -82,7 +82,7 @@ async function generateScriptJSON(topic) {
   if (!apiKey) throw new Error('GEMINI_API_KEY eksik');
 
   const prompt = `Sen "tarih.exe" adlı viral (100K+ izlenme hedefli), 25-33 saniyelik 2D belgesel dikey video kanalının baş senaristisin.
-VİRAL HOOK & RETENTION KURALLARI (v10 — ZORUNLU):
+VİRAL HOOK & RETENTION KURALLARI (v13 — 10K+ HEDEFİ, ZORUNLU):
 1. Cümle 1 (İLK 0.5 SN HOOK — 6 KALIPI ÇEŞİTLENDİR): ASLA "1518'de...", "Tarihte...", "Bir gün..." gibi ansiklopedi girişi yapma! İlk kelime doğrudan şok, sayı, lider veya sahne olsun. Her videoda aynı soru kalıbını tekrarlamak yerine şu 6 mekanizmadan konuya en keskin uyanı seç (kafanda 3 aday kur, yabancı birini 0.5 saniyede durduracak en somut olanı yaz):
    - Sonucu Göster: "İki saatte koca bir krallığı haritadan sildi."
    - Sayı ile Başla: "Otuz yedi fil, dondurucu Alpler, tek bir çılgın plan."
@@ -92,9 +92,9 @@ VİRAL HOOK & RETENTION KURALLARI (v10 — ZORUNLU):
    - Gizli Gerçek: "Atatürk'ün o gece verdiği emrin asıl sebebi başkaydı."
 2. "AI YAZMIŞ" İŞARETLERİ YASAK: ASLA uzun tire (—), "delilik mi deha mı", "tarihin akışını değiştirdi", "X ile Y arasındaki fark" gibi yapay AI klişeleri kullanma! Belirsiz sıfatlar ("büyük risk", "çok zor") yerine SOMUT SAYI/DETAY yaz ("13 gün susuz çöl", "2 saatte biten savaş").
 3. Cümle 4 (MİCRO-HOOK): İzleyiciyi ortada ekrana kilitleyen somut bir kırılma cümlesi koy.
-4. Cümle 7 (KUTUPLAŞTIRICI HÜKÜM / LİDER VS TARTIŞMA CTA + SEAMLESS LOOP): ASLA "A mı, B mi?" deme ve kibar/pasif soru sorma! İzleyiciyi anında yoruma iten KUTUPLAŞTIRICI bir tarihsel hüküm veya sert kıyaslama at VE cümleyi MUTLAKA "Yorumlara yaz!" diyerek bitir! (Örn: "Tarihçilerin yarısı buna deha, yarısı ihanet diyor; sence hangisi? Yorumlara yaz!" veya "Fatih mi daha büyük stratejist, Yavuz mu? Tek isim yaz!")
-5. HIZ & DİL (GERÇEK 25-33 SN HEDEFİ — ZORUNLU): Her cümle AŞIRI KISA ve VURUCU olsun (**6-8 kelime**, TAM OLARAK 7 cümle = toplam ~45-55 kelime = **25-33 saniye**, ASLA 36 saniyeyi geçme!). Cümleler içinde ASLA "MÖ" veya "MS" kısaltması yazma — mutlaka "Milattan Önce" / "Milattan Sonra" diye açık yaz! Türkçe yazım hatası ASLA yapma.
-6. TUTARLILIK & KAPAK-BAŞLIK KURALI: Ekranda görünen metinler (hookStamp, diagramTitle, optionATitle, optionBTitle) ilgili cümledeki anlamla %100 tutarlı olsun; hookStamp, youtubeTitle'ı tekrar etmesin, ikinci tamamlayıcı vurguyu versin.
+4. Cümle 7 (SIFIR EFORLU 1/2 YORUM CTA + KESİNTİSİZ LOOP): ASLA "A mı, B mi?" deme ve uzun cevap gerektiren kibar soru sorma! Ekrandaki 1 ve 2 kartlarıyla birebir eşleşen, izleyicinin tek tuşla cevaplayacağı KUTUPLAŞTIRICI bir seçim sun VE cümleyi MUTLAKA "yorumlara yaz!" ile bitir (Örn: "Fatih için bir, Yavuz için iki; sadece rakamı yorumlara yaz!" veya "Haklıysa bir, hatalıysa iki; sadece rakamı yorumlara yaz!"). Böylece izleyici 1 saniyede rakam yazıp tartışmaya girer ve video anında Cümle 1'e döngüyle bağlanır.
+5. HIZ & DİL (GERÇEK 25-32 SN HEDEFİ — ZORUNLU): Her cümle AŞIRI KISA ve VURUCU olsun (**6-8 kelime**, TAM OLARAK 7 cümle = toplam ~45-54 kelime = **25-32 saniye**, ASLA 35 saniyeyi geçme!). Cümleler içinde ASLA "MÖ" veya "MS" kısaltması yazma — mutlaka "Milattan Önce" / "Milattan Sonra" diye açık yaz! Türkçe yazım hatası ASLA yapma.
+6. TUTARLILIK & KAPAK-BAŞLIK KURALI: Ekranda görünen metinler (hookStamp, diagramTitle, optionATitle, optionBTitle) ilgili cümledeki anlamla %100 tutarlı olsun; optionATitle = "1" seçeneği, optionBTitle = "2" seçeneği olarak Cümle 7 ile birebir örtüşsün; hookStamp, youtubeTitle'ı tekrar etmesin.
 Konu: "${topic}"
 
 SADECE geçerli bir JSON döndür (markdown kod bloğu olmadan). Tam olarak şu alanları doldur (Türkçe, akıcı, vurucu, tarihsel olarak doğru, sıfır yazım hatası):
@@ -140,15 +140,15 @@ SADECE geçerli bir JSON döndür (markdown kod bloğu olmadan). Tam olarak şu 
   "highlightWords": ["altın vurgulanacak 6-8 anahtar kelime (küçük harf)"],
   "youtubeTitle": "Kısa ve vurucu Türkçe YouTube Shorts başlığı: ÜNLÜ LİDER/OLAY ADI EN BAŞTA olsun, ilk yarısı tek başına anlaşılsın, toplam maks 52 karakter + sonuna #shorts ekle (hookStamp'ı tekrar etme!)",
   "youtubeTags": ["konuya özel 10-12 adet Türkçe YouTube SEO etiketi", "tarih", "tarih shorts", "belgesel", "animasyon", "tarihexe"],
-  "socialCaption": "2 cümlelik merak uyandıran özet + 'Sen olsan [1. somut seçenek] mi, [2. somut seçenek] mi yapardın? Yorumlara yaz 👇' (ASLA 'A mı B mi' yazma!) + konuya özel 7-9 hashtag (#tarih #tarihexe #senneyapardın #shorts dahil)",
+  "socialCaption": "1 cümlelik şok özet + '[1. somut seçenek] için 1, [2. somut seçenek] için 2 — sadece rakam yaz 👇' (ASLA 'A mı B mi' yazma!) + konuya özel 7-9 hashtag (#tarih #tarihexe #senneyapardın #shorts dahil)",
   "sentences": [
-    "Cümle 1 (Hook): İzleyiciyi ilk 2 saniyede kilitleyen şok edici soru veya risk",
+    "Cümle 1 (Hook): İzleyiciyi ilk 0.5 saniyede kilitleyen şok edici gerçek, sayı veya sahne",
     "Cümle 2 (Ana Karakter): Başroldeki ünlü liderin hedefi ve tarihsel anı",
     "Cümle 3 (Taktik Harita): Sahadaki cesur askeri veya stratejik hamle",
-    "Cümle 4 (Teknik Kesit): Planın arkasındaki şaşırtıcı taktik/mekanizma (diagramSvg ile birebir örtüşsün!)",
+    "Cümle 4 (Teknik Kesit): Planın arkasındaki şaşırtıcı kırılma/mekanizma (diagramSvg ile birebir örtüşsün!)",
     "Cümle 5 (Canlı Veri): İki taraf arasındaki çarpıcı sayısal güç farkı",
     "Cümle 6 (Büyük İkilem & Sonuç): Kader anındaki dev karar ve tarihi değiştiren şok sonuç",
-    "Cümle 7 (Somut CTA): Peki o gün orada sen olsaydın: [1. somut seçenek] mi, yoksa [2. somut seçenek] mi yapardın? Yorumlara yaz! (ASLA 'A mı B mi' deme!)"
+    "Cümle 7 (Tek-Tuş 1/2 Yorum CTA): [1. somut seçenek] için bir, [2. somut seçenek] için iki; sadece rakamı yorumlara yaz! (ASLA 'A mı B mi' deme, 6-9 kelime, hızlı bitir!)"
   ]
 }`;
 
@@ -217,16 +217,16 @@ function alignByAcousticPauses(voFullPath, sentences, totalDuration) {
   const need = N - 1;
   // Detect inter-sentence pauses (try strict threshold first, then slightly softer)
   let allGaps = detectSilenceGaps(voFullPath, -32, 0.15);
-  let innerGaps = allGaps.filter(g => g.start > 0.6 && g.end < totalDuration - 0.35);
+  let innerGaps = allGaps.filter(g => g.start > 0.6 && g.end < totalDuration - 0.15);
   if (innerGaps.length < need) {
     allGaps = detectSilenceGaps(voFullPath, -29, 0.11);
-    innerGaps = allGaps.filter(g => g.start > 0.6 && g.end < totalDuration - 0.35);
+    innerGaps = allGaps.filter(g => g.start > 0.6 && g.end < totalDuration - 0.15);
   }
   if (innerGaps.length < need) return null;
 
-  // Tail speech end (excluding the final apad silence)
-  const tailGap = allGaps.find(g => g.end >= totalDuration - 0.35 && g.start > totalDuration - 1.2);
-  const finalSpeechEnd = tailGap ? tailGap.start : Math.max(1, totalDuration - 0.25);
+  // Tail speech end (excluding the final apad silence for tight seamless loop)
+  const tailGap = allGaps.find(g => g.end >= totalDuration - 0.15 && g.start > totalDuration - 1.0);
+  const finalSpeechEnd = tailGap ? tailGap.start : Math.max(1, totalDuration - 0.10);
 
   let chosen = innerGaps;
   if (innerGaps.length > need) {
@@ -540,7 +540,7 @@ async function synthesizeFullVideoAudio(sentences) {
             runFFmpeg(['-f', 's16le', '-ar', '24000', '-ac', '1', '-i', pcm, rawWav]);
             runFFmpeg([
               '-i', rawWav,
-              '-af', `silenceremove=start_periods=1:start_silence=0.02:start_threshold=-42dB,areverse,silenceremove=start_periods=1:start_silence=0.02:start_threshold=-42dB,areverse,atempo=${VOICE_CFG.tempo || 1.12},apad=pad_dur=0.25`,
+              '-af', `silenceremove=start_periods=1:start_silence=0.02:start_threshold=-42dB,areverse,silenceremove=start_periods=1:start_silence=0.02:start_threshold=-42dB,areverse,atempo=${VOICE_CFG.tempo || 1.12},apad=pad_dur=0.10`,
               '-ar', '48000', '-ac', '2', voFull
             ]);
             const totalDuration = getDuration(voFull);
@@ -710,7 +710,7 @@ async function main() {
     runFFmpeg(['-f', 'lavfi', '-i', `aevalsrc='${cleanSfxParts.join(' ')}':s=48000:d=${fullDur.toFixed(3)}`, '-ac', '2', bgPath]);
     runFFmpeg([
       '-i', voFull, '-stream_loop', '-1', '-i', chosenMusic, '-i', bgPath,
-      '-filter_complex', `[0:a]volume=1.52[vo];[1:a]atrim=0:${fullDur.toFixed(3)},highpass=f=60,lowpass=f=3200,afade=t=in:st=0:d=0.35,afade=t=out:st=${(fullDur-0.45).toFixed(2)}:d=0.45,volume=0.14[mus];[2:a]volume=0.42[sfx];[vo][mus][sfx]amix=inputs=3:duration=first:dropout_transition=0,alimiter=limit=0.95[out]`,
+      '-filter_complex', `[0:a]volume=1.52[vo];[1:a]atrim=0:${fullDur.toFixed(3)},highpass=f=60,lowpass=f=3200,afade=t=in:st=0:d=0.15,afade=t=out:st=${(fullDur-0.18).toFixed(2)}:d=0.18,volume=0.14[mus];[2:a]volume=0.42[sfx];[vo][mus][sfx]amix=inputs=3:duration=first:dropout_transition=0,alimiter=limit=0.95[out]`,
       '-map', '[out]', '-ar', '48000', '-ac', '2', mixed
     ]);
   } else {
