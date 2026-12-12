@@ -9,5 +9,5 @@
   "sampleRate": 24000,
   "channels": 1,
   "tempo": 1.12,
-  "stylePrompt": "Etkileyici, akıcı, enerjik ve doğal bir Türk tarih belgeseli anlatıcısı tonunda, sadece aşağıdaki cümleyi oku (ekstra söz ekleme):"
+  "stylePrompt": "Gerilim dolu, sinematik bir Türk tarih belgeseli anlatıcısı gibi seslendir. İlk cümlede fısıldayan bir merak ve gizem tonuyla başla, orta cümlelerde tempoyu ve gerilimi kademeli olarak yükselt, ters köşe anında keskin ve dramatik bir vurguyla patlat. Cümleler arasında kısa ve net nefes boşlukları bırak. Sadece aşağıdaki metni oku, ekstra söz ekleme:"
 }
