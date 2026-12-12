@@ -71,7 +71,7 @@ export async function fetchMultipleWikimediaArts(queries = [], maxCount = 4) {
 
   async function searchOne(q) {
     try {
-      const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(q + ' filetype:bitmap')}&gsrlimit=8&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=1080&format=json&origin=*`;
+      const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(q + ' filetype:bitmap')}&gsrlimit=12&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=1280&format=json&origin=*`;
       const res = await fetch(apiUrl, {
         headers: { 'User-Agent': 'tarih-exe-documentary/1.0 (https://kyspai.github.io/tarih-exe-site/)' },
         signal: AbortSignal.timeout(14000)
@@ -79,18 +79,24 @@ export async function fetchMultipleWikimediaArts(queries = [], maxCount = 4) {
       if (!res.ok) return null;
       const data = await res.json();
       const pages = Object.values(data?.query?.pages || {});
+      const isPortraitOrSquare = (x) => ((x.info.height || 0) / Math.max(1, x.info.width || 1)) >= 0.72;
+      const paintScore = (x) => /painting|battle|portrait|siege|crossing|engraving|fresco|miniature|sultan|emperor|war/i.test(x.title) ? 1 : 0;
       const candidates = pages
         .map(p => ({ title: p.title || '', info: p.imageinfo?.[0] }))
-        .filter(x => x.info && /^image\/(jpeg|png)$/i.test(x.info.mime || '') && (x.info.width || 0) >= 550 && (x.info.height || 0) >= 380)
+        .filter(x => x.info && /^image\/(jpeg|png)$/i.test(x.info.mime || '') && (x.info.width || 0) >= 750 && (x.info.height || 0) >= 500)
         .filter(x => !/flag|coat_of_arms|logo|icon|symbol|diagram|blank_map|signature|stamp|coin/i.test(x.title))
         .filter(x => !usedTitles.has(x.title))
         .sort((a, b) => {
-          const aPaint = /painting|battle|portrait|siege|crossing|engraving|fresco|miniature|sultan|emperor|war/i.test(a.title) ? 1 : 0;
-          const bPaint = /painting|battle|portrait|siege|crossing|engraving|fresco|miniature|sultan|emperor|war/i.test(b.title) ? 1 : 0;
-          return bPaint - aPaint;
+          const orientDiff = (isPortraitOrSquare(b) ? 1 : 0) - (isPortraitOrSquare(a) ? 1 : 0);
+          if (orientDiff !== 0) return orientDiff;
+          const paintDiff = paintScore(b) - paintScore(a);
+          if (paintDiff !== 0) return paintDiff;
+          const aRatio = (a.info.height || 0) / Math.max(1, a.info.width || 1);
+          const bRatio = (b.info.height || 0) / Math.max(1, b.info.width || 1);
+          return bRatio - aRatio;
         });
 
-      for (const c of candidates.slice(0, 3)) {
+      for (const c of candidates.slice(0, 4)) {
         const imgUrl = c.info.thumburl || c.info.url;
         if (!imgUrl) continue;
         try {
@@ -131,7 +137,7 @@ export async function generateCinematicArts(prompts = [], apiKey, maxCount = 2) 
     .slice(0, maxCount);
   if (!cleanPrompts.length) return [];
 
-  const imgModels = ['gemini-3.1-flash-image', 'gemini-2.5-flash-image', 'gemini-3.1-flash-lite-image'];
+  const imgModels = ['gemini-2.5-flash-image'];
   const results = [];
 
   for (let i = 0; i < cleanPrompts.length; i++) {
@@ -144,7 +150,7 @@ export async function generateCinematicArts(prompts = [], apiKey, maxCount = 2) 
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-          signal: AbortSignal.timeout(32000),
+          signal: AbortSignal.timeout(15000),
           body: JSON.stringify({
             contents: [{ parts: [{ text: styledPrompt }] }],
             generationConfig: {
