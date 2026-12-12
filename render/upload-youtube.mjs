@@ -24,16 +24,22 @@ export async function uploadToYouTube({ videoPath, title, description, tags = ['
     ? description
     : `${description}\n\n🎵 Müzik: Kevin MacLeod (incompetech.com) — CC BY 4.0`;
 
+  const cleanTitle = String(title || '')
+    .replace(/\s*#shorts\b/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+    .slice(0, 98);
+
   try {
     const youtube = google.youtube({ version: 'v3', auth: oauth2Client });
     const res = await youtube.videos.insert({
       part: ['snippet', 'status'],
       requestBody: {
         snippet: {
-          title: title.slice(0, 98),
+          title: cleanTitle,
           description: fullDescription,
           tags,
-          categoryId: '27',
+          categoryId: '24',
           defaultLanguage: 'tr',
           defaultAudioLanguage: 'tr'
         },
