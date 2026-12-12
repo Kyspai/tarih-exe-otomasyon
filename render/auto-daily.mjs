@@ -161,7 +161,8 @@ async function main() {
     info = JSON.parse(m[1].trim());
   }
 
-  const ytTitle = info.youtubeTitle || `${info.shortTitle} #shorts`;
+  const rawYtTitle = info.youtubeTitle || info.shortTitle || topic;
+  const ytTitle = String(rawYtTitle).replace(/\s*#shorts\b/gi, '').replace(/\s{2,}/g, ' ').trim();
   const ytTags = Array.isArray(info.youtubeTags) && info.youtubeTags.length ? info.youtubeTags : ['tarih', 'shorts', 'belgesel', 'animasyon', 'tarihexe'];
   const caption = info.socialCaption || `${topic}\n\nSen olsan ne yapardın? Yorumlara yaz! 👇\n#tarih #shorts #tarihexe`;
 
@@ -202,10 +203,13 @@ async function main() {
     ttLine = tt.ok ? `Yayında (${tt.url})` : `⚠️ ${tt.reason}`;
   }
 
-  // 5. Advance queue index
-  if (!manualTopic) {
+  // 5. Advance queue index ONLY if at least one platform (YouTube or Instagram) succeeded
+  const anyPublished = Boolean(yt.ok || ig.ok);
+  if (!manualTopic && anyPublished) {
     queue.nextIndex += 1;
     fs.writeFileSync(QUEUE_PATH, JSON.stringify(queue, null, 2), 'utf8');
+  } else if (!anyPublished) {
+    console.error('⚠️ [AUTO-DAILY] Ne YouTube ne Instagram yüklemesi başarılı oldu; queue.nextIndex ilerletilmedi!');
   }
 
   // 5.5. Verify both platforms actually went live!
@@ -227,11 +231,17 @@ async function main() {
   console.log('\n' + report);
   await notifyTelegram(report, info.videoPath, caption);
 
-  // Clean up one-shot locked reserve video after successful publish + Telegram delivery so tomorrow returns to fresh auto-generation!
-  if (usedReserve) {
+  // Clean up one-shot locked reserve video ONLY after at least one platform published successfully!
+  if (usedReserve && anyPublished) {
     try { fs.rmSync(RESERVE_MP4, { force: true }); } catch {}
     try { fs.rmSync(RESERVE_META, { force: true }); } catch {}
     console.log('🧹 [AUTO-DAILY] Kilitli yedek video temizlendi; yarından itibaren normal günlük otomatik üretime dönülecek.');
+  } else if (usedReserve && !anyPublished) {
+    console.warn('🔒 [AUTO-DAILY] Yayın başarısız olduğu için kilitli yedek video (pre-rendered) SİLİNMEDİ.');
+  }
+
+  if (!anyPublished) {
+    process.exitCode = 1;
   }
 }
 
