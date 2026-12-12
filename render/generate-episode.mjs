@@ -76,24 +76,24 @@ function getDuration(filePath) {
   return parseFloat(out.trim());
 }
 
-// 1. Generate 10-sentence structured documentary script via Gemini Text API
+// 1. Generate 7-sentence structured documentary script via Gemini Text API
 async function generateScriptJSON(topic) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error('GEMINI_API_KEY eksik');
 
   const prompt = `Sen "tarih.exe" adlı viral (100K+ izlenme hedefli), 25-32 saniyelik karanlık sinematik dikey tarih belgeseli kanalının baş senaristisin.
-VİRAL HOOK, MERAK DÜĞÜMÜ & PLOT TWIST KURALLARI (v14 — 10K-100K HEDEFİ, ZORUNLU):
-1. Cümle 1 (İLK 0.5 SN MERAK DÜĞÜMÜ / OPEN LOOP — SONUCU ASLA BAŞTAN SÖYLEME!): ASLA "1518'de...", "Tarihte...", "Bir gün..." gibi ansiklopedi girişi yapma VE olayı özetleme! İzleyicinin beynine cevabı son 5 saniyeye kadar saklanacak bir GİZEM / TUHAF DETAY / TERS HÜKÜM at (kafanda 3 aday kur, yabancı birini 0.5 saniyede durduracak en çarpıcı olanı seç):
-   - Gizli Detay: "Fatih'in o gece askerlerine verdiği tuhaf emir olmasaydı İstanbul düşmeyecekti."
+VİRAL HOOK, MERAK DÜĞÜMÜ, TERS KÖŞE & GERÇEK LOOP KURALLARI (v15 - 10K-100K HEDEFİ, ZORUNLU):
+1. Cümle 1 (İLK 0.5 SN MERAK DÜĞÜMÜ / OPEN LOOP, SONUCU ASLA BAŞTAN SÖYLEME!): ASLA "1518'de...", "Tarihte...", "Bir gün..." gibi ansiklopedi girişi yapma VE olayı özetleme! İzleyicinin beynine cevabı son 5 saniyeye kadar saklanacak bir GİZEM, TUHAF DETAY veya TERS HÜKÜM at (kafanda 3 aday kur, yabancı birini 0.5 saniyede durduracak en çarpıcı olanı seç):
+   - Gizli Detay: "Fatih'in o gece verdiği tuhaf emir olmasaydı İstanbul düşmeyecekti."
    - Ters Hüküm: "Herkes bu savaşı kılıçla kazandı sanıyor, gerçek tamamen farklı."
    - Şok Sahne: "Savaş sabahı komutan ordusuna kendi gemilerini yakma emri verdi."
-   - Kıyas & Gerilim: "Yüz bin kişiye karşı tek bir garip plan bütün tarihi çevirdi."
-2. "AI YAZMIŞ" İŞARETLERİ YASAK: ASLA uzun tire (—), "delilik mi deha mı", "tarihin akışını değiştirdi", "X ile Y arasındaki fark" gibi yapay AI klişeleri kullanma! Belirsiz sıfatlar ("büyük risk", "çok zor") yerine SOMUT SAYI/DETAY yaz ("13 gün susuz çöl", "2 saatte biten savaş").
-3. Cümle 4 (MİCRO-HOOK — GERİLİMİ ZİRVEYE TAŞI): "Ama kimsenin hesaba katmadığı tek bir detay vardı..." gibi ortada izleyiciyi kilitleyen bir kırılma koy, büyük cevabı Cümle 6'ya kadar sakla!
+   - Kıyas ve Gerilim: "Yüz bin kişiye karşı tek bir garip plan bütün tarihi çevirdi."
+2. "AI YAZMIŞ" İŞARETLERİ YASAK: ASLA uzun tire (—), "delilik mi deha mı", "tarihin akışını değiştirdi", "X ile Y arasındaki fark", "kimsenin hesaba katmadığı tek bir detay vardı" gibi yapay AI klişeleri kullanma! Belirsiz sıfatlar ("büyük risk", "çok zor") yerine SOMUT SAYI/DETAY yaz ("13 gün susuz çöl", "2 saatte biten savaş").
+3. Cümle 4 (MİCRO-HOOK VE GİZLİ MEKANİZMA): Klişe kullanmadan, somut bir ayrıntı veya gizli mekanizmayla gerilimi zirveye taşı, büyük cevabı Cümle 6'ya kadar sakla!
 4. Cümle 6 (22. SANİYEDE BÜYÜK TERS KÖŞE / CEVAP!): 1. cümlede açtığın merak düğümünü TAM BURADA patlat! İzleyici "oha gerçekten mi" desin.
-5. Cümle 7 (SIFIR EFORLU 1/2 YORUM CTA + KESİNTİSİZ LOOP): ASLA "A mı, B mi?" deme ve uzun cevap gerektiren kibar soru sorma! Ekrandaki 1 ve 2 kartlarıyla birebir eşleşen, izleyicinin tek tuşla cevaplayacağı KUTUPLAŞTIRICI bir seçim sun VE cümleyi MUTLAKA "yorumlara yaz!" ile bitir (Örn: "Fatih için bir, Yavuz için iki; sadece rakamı yorumlara yaz!" veya "Haklıysa bir, hatalıysa iki; sadece rakamı yorumlara yaz!").
-6. HIZ & DİL (GERÇEK 25-32 SN HEDEFİ — ZORUNLU): Her cümle AŞIRI KISA ve VURUCU olsun (**6-8 kelime**, TAM OLARAK 7 cümle = toplam ~45-54 kelime = **25-32 saniye**, ASLA 35 saniyeyi geçme!). Cümleler içinde ASLA "MÖ" veya "MS" kısaltması yazma — mutlaka "Milattan Önce" / "Milattan Sonra" diye açık yaz! Türkçe yazım hatası ASLA yapma.
-7. TUTARLILIK & KAPAK-BAŞLIK KURALI: Ekranda görünen metinler (hookStamp, diagramTitle, optionATitle, optionBTitle) ilgili cümledeki anlamla %100 tutarlı olsun; optionATitle = "1" seçeneği, optionBTitle = "2" seçeneği olarak Cümle 7 ile birebir örtüşsün; hookStamp, youtubeTitle'ı tekrar etmesin.
+5. Cümle 7 (KUTUPLAŞTIRICI TARTIŞMA + GERÇEK KESİNTİSİZ LOOP!): ASLA ucuz dilencilik ("1 için X, 2 için Y, sadece rakamı yorumlara yaz!" veya "A mı, B mi?") yapma! İzleyiciyi ikiye bölen, yorumda taraf savunmaya iten keskin bir tarihsel yargı veya ahlaki ikilem sor VE son yan cümlesi dilbilgisi açısından DOĞRUDAN Cümle 1'e bağlanacak şekilde bitir (Örn: "Sence bu haklı bir zorunluluk muydu yoksa saf ihanet mi? Yorumda savun, çünkü..." -> ardından Cümle 1 kesintisiz devam eder!).
+6. HIZ VE DİL (GERÇEK 25-32 SN HEDEFİ, ZORUNLU): Her cümle AŞIRI KISA ve VURUCU olsun (**6-8 kelime**, TAM OLARAK 7 cümle = toplam ~45-54 kelime = **25-32 saniye**, ASLA 35 saniyeyi geçme!). Her cümle ayrı bir sahne açar. Cümleler içinde ASLA "MÖ" veya "MS" kısaltması yazma, mutlaka "Milattan Önce" / "Milattan Sonra" diye açık yaz! Türkçe yazım hatası ASLA yapma.
+7. TUTARLILIK VE KAPAK-BAŞLIK KURALI: Ekranda görünen metinler (hookStamp, diagramTitle, optionATitle, optionBTitle) ilgili cümledeki anlamla %100 tutarlı olsun; optionATitle ve optionBTitle, Cümle 7'deki iki kutuplu görüşü net yansıtsın; hookStamp, youtubeTitle'ı tekrar etmesin.
 Konu: "${topic}"
 
 SADECE geçerli bir JSON döndür (markdown kod bloğu olmadan). Tam olarak şu alanları doldur (Türkçe, akıcı, vurucu, tarihsel olarak doğru, sıfır yazım hatası):
@@ -121,9 +121,9 @@ SADECE geçerli bir JSON döndür (markdown kod bloğu olmadan). Tam olarak şu 
   "rivalArchetype": "Yukarıdaki 10 karakterden ana karakterden FARKLI ve rakibe tam uyanı seç (video boyunca SABİT kalır)",
   "weather": "embers veya snow veya dust",
   "musicMood": "SADECE şu 4 atmosferden konuya EN UYGUN TEK BİRİNİ seç (video boyunca yalnızca bu tek fon müziği çalar): epic (savaş, fetih, imparatorluk, büyük zafer) | tension (kriz, ikilem, geri sayım, casusluk, deha, şifre) | dark (veba, gizem, felaket, karanlık sır, ihanet) | emotional (insani trajedi, ateşkes, fedakârlık, dokunaklı hikâye)",
-  "decreeQuote": "Cümle 4'te anlatılan emir/ferman/belgenin BİREBİR aynı anlamdaki ve aynı olumlu/olumsuz kutuptaki kısa özeti (maks 28 karakter — Cümle 4 ile ASLA çelişme!)",
+  "decreeQuote": "Cümle 4'te anlatılan emir/ferman/belgenin BİREBİR aynı anlamdaki ve aynı olumlu/olumsuz kutuptaki kısa özeti (maks 28 karakter, Cümle 4 ile ASLA çelişme!)",
   "diagramTitle": "Teknik kesit başlığı (büyük harf, maks 20 karakter)",
-  "diagramSvg": "Cümle 5'te anlatılan ana nesneyi/mekanizmayı/planı sıfırdan çizen, SADECE <g>, <path>, <rect>, <circle>, <ellipse>, <polygon>, <line> etiketlerinden oluşan temiz 2D vektör SVG içeriği (0..700 x 0..420 koordinat aralığında, renk paleti: #2A1D12, #5A4530, #9E825E, #D4A843, #A62C22, #2E596E, #FAF6EE; <svg>, <text>, <script> kullanma; ev çizme, sadece bu konuya özgü görsel çiz!)",
+  "diagramSvg": "Cümle 4'te anlatılan ana nesneyi/mekanizmayı/planı sıfırdan çizen, SADECE <g>, <path>, <rect>, <circle>, <ellipse>, <polygon>, <line> etiketlerinden oluşan temiz 2D vektör SVG içeriği (0..700 x 0..420 koordinat aralığında, renk paleti: #2A1D12, #5A4530, #9E825E, #D4A843, #A62C22, #2E596E, #FAF6EE; <svg>, <text>, <script> kullanma; ev çizme, sadece bu konuya özgü görsel çiz!)",
   "diagramLabels": ["etiket 1 (2-3 kelime)", "etiket 2 (2-3 kelime)", "etiket 3 (2-3 kelime)"],
   "compareTitle": "Kısa karşılaştırma sorusu?",
   "compareLeftLabel": "SOL TARAF (büyük harf, maks 16 krk)",
@@ -136,26 +136,26 @@ SADECE geçerli bir JSON döndür (markdown kod bloğu olmadan). Tam olarak şu 
   "scaleRight": "SAĞ SEÇENEK (1-2 kelime)",
   "decisionVariant": "SADECE şu 4 varyasyondan konuya en uygun olanı seç (sürekli scale seçme!): crossroads | chess | hourglass | scale",
   "revealStamp": "Sonuç damgası (büyük harf + ✓)",
-  "optionATitle": "1. SEÇENEK (büyük harf, maks 20 krk)",
-  "optionASub": "Kısa açıklama (maks 28 krk)",
-  "optionBTitle": "2. SEÇENEK (büyük harf, maks 20 krk)",
-  "optionBSub": "Kısa açıklama (maks 28 krk)",
+  "optionATitle": "1. GÖRÜŞ (büyük harf, maks 20 krk)",
+  "optionASub": "Kısa savunma (maks 28 krk)",
+  "optionBTitle": "2. GÖRÜŞ (büyük harf, maks 20 krk)",
+  "optionBSub": "Kısa savunma (maks 28 krk)",
   "highlightWords": ["altın vurgulanacak 6-8 anahtar kelime (küçük harf)"],
-  "youtubeTitle": "Kısa ve vurucu Türkçe YouTube Shorts başlığı: ÜNLÜ LİDER/OLAY ADI EN BAŞTA olsun, ilk yarısı tek başına anlaşılsın, toplam maks 52 karakter + sonuna #shorts ekle (hookStamp'ı tekrar etme!)",
+  "youtubeTitle": "Kısa ve vurucu Türkçe YouTube başlığı: ÜNLÜ LİDER veya GİZEM EN BAŞTA olsun, ters köşeyi ASLA bozma, toplam maks 52 karakter, sonuna KESİNLİKLE #shorts EKLEME (hookStamp'ı tekrar etme!)",
   "youtubeTags": ["konuya özel 10-12 adet Türkçe YouTube SEO etiketi", "tarih", "tarih shorts", "belgesel", "animasyon", "tarihexe"],
-  "socialCaption": "1 cümlelik şok özet + '[1. somut seçenek] için 1, [2. somut seçenek] için 2 — sadece rakam yaz 👇' (ASLA 'A mı B mi' yazma!) + konuya özel 7-9 hashtag (#tarih #tarihexe #senneyapardın #shorts dahil)",
+  "socialCaption": "1 cümlelik merak uyandıran özet + yorumda tartışma başlatan kutuplaştırıcı tek soru + konuya özel 7-9 hashtag (#tarih #tarihexe #senneyapardın dahil)",
   "sentences": [
-    "Cümle 1 (0.00s Open Loop Hook): Sonucu söylemeden izleyiciyi 0.5 saniyede durduran gizli detay, tuhaf emir veya ters hüküm",
-    "Cümle 2 (İmkânsız Engel): Başroldeki ünlü liderin önündeki kesin ölüm/yenilgi durumu (somut sayıyla)",
-    "Cümle 3 (Taktik Harita): Herkesin beklediğinin tam tersi yapılan cesur hamle",
-    "Cümle 4 (Micro-Hook / Gizli Mekanizma): Kimsenin hesaba katmadığı kritik detay — büyük cevabı hâlâ sakla!",
-    "Cümle 5 (Canlı Veri): İki taraf arasındaki çarpıcı sayısal güç uçurumu",
-    "Cümle 6 (22. Saniye Plot Twist / Büyük Cevap): 1. cümledeki merak düğümünü patlatan şok edici gerçek sonuç!",
-    "Cümle 7 (Tek-Tuş 1/2 Yorum CTA): [1. somut seçenek] için bir, [2. somut seçenek] için iki; sadece rakamı yorumlara yaz! (ASLA 'A mı B mi' deme, 6-9 kelime, hızlı bitir!)"
+    "Cümle 1 (0.00s Open Loop Hook): Sonucu söylemeden izleyiciyi 0.5 saniyede durduran gizli detay, tuhaf emir veya ters hüküm (6-8 kelime)",
+    "Cümle 2 (İmkânsız Engel): Başroldeki ünlü liderin önündeki kesin ölüm veya yenilgi durumu, somut sayıyla (6-8 kelime)",
+    "Cümle 3 (Taktik Harita): Herkesin beklediğinin tam tersi yapılan cesur hamle (6-8 kelime)",
+    "Cümle 4 (Micro-Hook / Gizli Mekanizma): Klişe kullanmadan gerilimi tırmandıran somut teknik/taktik detay, büyük cevabı hâlâ sakla (6-8 kelime)",
+    "Cümle 5 (Canlı Veri): İki taraf arasındaki çarpıcı sayısal güç uçurumu (6-8 kelime)",
+    "Cümle 6 (22. Saniye Plot Twist / Büyük Cevap): 1. cümledeki merak düğümünü patlatan şok edici gerçek sonuç (6-8 kelime)",
+    "Cümle 7 (Kutuplaştırıcı Yargı + Gerçek Loop Köprüsü): İzleyiciyi ikiye bölen ahlaki/tarihsel ikilem + Cümle 1'e dilbilgisiyle doğrudan bağlanan son yan cümle (örn. 'Sence bu haklı mıydı yoksa ihanet mi? Yorumda savun, çünkü...', 6-9 kelime)"
   ]
 }`;
 
-  const textModels = ['gemini-3-flash-preview', 'gemini-flash-latest', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite-preview'];
+  const textModels = ['gemini-3-flash-preview', 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-3.1-flash-lite-preview'];
   for (let round = 1; round <= 3; round++) {
     for (const m of textModels) {
       for (let attempt = 1; attempt <= 2; attempt++) {
@@ -229,7 +229,7 @@ function alignByAcousticPauses(voFullPath, sentences, totalDuration) {
 
   // Tail speech end (excluding the final apad silence for tight seamless loop)
   const tailGap = allGaps.find(g => g.end >= totalDuration - 0.15 && g.start > totalDuration - 1.0);
-  const finalSpeechEnd = tailGap ? tailGap.start : Math.max(1, totalDuration - 0.10);
+  const finalSpeechEnd = tailGap ? tailGap.start : Math.max(1, totalDuration - 0.16);
 
   let chosen = innerGaps;
   if (innerGaps.length > need) {
@@ -310,7 +310,7 @@ ${numbered}
 SADECE şu formatta geçerli bir JSON dizisi döndür (tam olarak ${sentences.length} eleman, artan sırada, ondalık saniye cinsinden):
 [{"index":0,"start":0.00,"end":4.85},{"index":1,"start":4.95,"end":10.20}, ...]`;
 
-  const alignModels = ['gemini-3-flash-preview', 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-3.1-flash-lite-preview'];
+  const alignModels = ['gemini-3-flash-preview', 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-3.1-flash-lite-preview'];
   for (const m of alignModels) {
     try {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
@@ -543,7 +543,7 @@ async function synthesizeFullVideoAudio(sentences) {
             runFFmpeg(['-f', 's16le', '-ar', '24000', '-ac', '1', '-i', pcm, rawWav]);
             runFFmpeg([
               '-i', rawWav,
-              '-af', `silenceremove=start_periods=1:start_silence=0.02:start_threshold=-42dB,areverse,silenceremove=start_periods=1:start_silence=0.02:start_threshold=-42dB,areverse,atempo=${VOICE_CFG.tempo || 1.12},apad=pad_dur=0.10`,
+              '-af', `silenceremove=start_periods=1:start_silence=0.02:start_threshold=-42dB,areverse,silenceremove=start_periods=1:start_silence=0.02:start_threshold=-42dB,areverse,atempo=${VOICE_CFG.tempo || 1.12},apad=pad_dur=0.16`,
               '-ar', '48000', '-ac', '2', voFull
             ]);
             const totalDuration = getDuration(voFull);
@@ -639,7 +639,7 @@ async function main() {
   }
   console.log(`🎯 [Visuals] Karar: ${ep.decisionVariant} | Hook SVG: ${ep.hookSvg ? ep.hookSvg.length + ' krk' : 'Karakter yedek'} | Diyagram SVG: ${ep.diagramSvg ? ep.diagramSvg.length + ' krk' : 'Konu-özel yedek'}`);
 
-  // Speech normalization: expand "MÖ" -> "Milattan Önce", "MS" -> "Milattan Sonra", "yy." -> "yüzyıl" (Unicode-safe for Turkish Ö!) AND guarantee "Yorumlara yaz!" on final sentence
+  // Speech normalization: expand "MÖ" -> "Milattan Önce", "MS" -> "Milattan Sonra", "yy." -> "yüzyıl" (Unicode-safe for Turkish Ö!) without breaking the seamless loop
   const maxSentences = SCRIPT_FILE ? 13 : 7;
   const sentences = ep.sentences.slice(0, maxSentences).map(s =>
     String(s || '')
@@ -649,9 +649,6 @@ async function main() {
       .replace(/\s+/g, ' ')
       .trim()
   );
-  if (sentences.length > 0 && !/yorum/i.test(sentences[sentences.length - 1])) {
-    sentences[sentences.length - 1] = sentences[sentences.length - 1].replace(/\s*$/, '') + ' Yorumlara yaz!';
-  }
   ep.sentences = sentences;
 
   console.log(`[2/4] Seslendirme üretiliyor (${sentences.length} cümle — 25-33s Altın Tempo + Tek Ses Garantisi)...`);
@@ -665,7 +662,7 @@ async function main() {
   // Compute exact camera-shake impact timestamps matching universal-template.html (7-scene, 9-scene, or 13-scene mode)
   const shakeTimes = [];
   const shakeOffsets = sentences.length <= 7
-    ? { 0: 0.38, 2: 1.15 }
+    ? { 0: 0.38, 2: 1.15, 5: 0.45 }
     : sentences.length <= 9
     ? { 0: 0.38, 2: 1.15, 3: 1.45 }
     : { 0: 0.38, 3: 1.15, 4: 1.45, 11: 0.85 };
@@ -724,12 +721,12 @@ async function main() {
     runFFmpeg(['-f', 'lavfi', '-i', `aevalsrc='${cleanSfxParts.join(' ')}':s=48000:d=${fullDur.toFixed(3)}`, '-ac', '2', bgPath]);
     runFFmpeg([
       '-i', voFull, '-stream_loop', '-1', '-i', chosenMusic, '-i', bgPath,
-      '-filter_complex', `[0:a]volume=1.52[vo];[1:a]atrim=0:${fullDur.toFixed(3)},highpass=f=60,lowpass=f=3200,afade=t=in:st=0:d=0.15,afade=t=out:st=${(fullDur-0.18).toFixed(2)}:d=0.18,volume=0.14[mus];[2:a]volume=0.42[sfx];[vo][mus][sfx]amix=inputs=3:duration=first:dropout_transition=0,alimiter=limit=0.95[out]`,
+      '-filter_complex', `[0:a]volume=1.0[vo];[1:a]atrim=0:${fullDur.toFixed(3)},highpass=f=60,lowpass=f=3200,afade=t=in:st=0:d=0.15,afade=t=out:st=${(fullDur-0.18).toFixed(2)}:d=0.18,volume=0.16[mus];[2:a]volume=0.50[sfx];[vo][mus][sfx]amix=inputs=3:normalize=0:duration=first:dropout_transition=0,alimiter=limit=0.95,loudnorm=I=-14:TP=-1.0:LRA=7[out]`,
       '-map', '[out]', '-ar', '48000', '-ac', '2', mixed
     ]);
   } else {
     runFFmpeg(['-f', 'lavfi', '-i', `aevalsrc='${sfxParts.join(' ')}':s=48000:d=${fullDur.toFixed(3)}`, '-af', `afade=t=in:st=0:d=0.06,afade=t=out:st=${(fullDur-0.4).toFixed(2)}:d=0.4`, '-ac', '2', bgPath]);
-    runFFmpeg(['-i', voFull, '-i', bgPath, '-filter_complex', `[0:a]volume=1.45[vo];[1:a]volume=0.65[bg];[vo][bg]amix=inputs=2:duration=first:dropout_transition=0,alimiter=limit=0.95[out]`, '-map', '[out]', '-ar', '48000', '-ac', '2', mixed]);
+    runFFmpeg(['-i', voFull, '-i', bgPath, '-filter_complex', `[0:a]volume=1.0[vo];[1:a]volume=0.50[bg];[vo][bg]amix=inputs=2:normalize=0:duration=first:dropout_transition=0,alimiter=limit=0.95,loudnorm=I=-14:TP=-1.0:LRA=7[out]`, '-map', '[out]', '-ar', '48000', '-ac', '2', mixed]);
   }
 
   console.log(`[4/4] 2D Vektör video render alınıyor...`);
@@ -739,6 +736,7 @@ async function main() {
   const page = await browser.newPage();
   await page.setViewport({ width: 1080, height: 1920, deviceScaleFactor: 1 });
   await page.goto(TEMPLATE_URL, { waitUntil: 'load' });
+  await page.evaluate((e) => { window.__EP__ = e; }, ep);
 
   const ff = spawn('ffmpeg', [
     '-y', '-loglevel', 'error', '-f', 'image2pipe', '-vcodec', 'mjpeg', '-framerate', String(fps),
@@ -752,18 +750,18 @@ async function main() {
   for (let f = 0; f < totalFrames; f++) {
     const globalT = f / fps;
     if (globalT < INTRO_DUR) {
-      await page.evaluate((e, it, idur) => {
-        window.renderIntroFrame(e, it, idur);
-      }, ep, globalT, INTRO_DUR);
+      await page.evaluate((it, idur) => {
+        window.renderIntroFrame(null, it, idur);
+      }, globalT, INTRO_DUR);
     } else {
       let sc = timeline[timeline.length - 1];
       for (const item of timeline) {
         if (globalT >= item.start && globalT < item.start + item.duration) { sc = item; break; }
       }
       const localT = Math.max(0, globalT - sc.start);
-      await page.evaluate((e, si, lt, dur, words, sdur, gt, tdur) => {
-        window.renderEpisodeFrame(e, si, lt, dur, words, sdur, gt, tdur);
-      }, ep, sc.sceneIndex, localT, sc.duration, sc.words, sc.speechDur, globalT, cursor);
+      await page.evaluate((si, lt, dur, words, sdur, gt, tdur) => {
+        window.renderEpisodeFrame(null, si, lt, dur, words, sdur, gt, tdur);
+      }, sc.sceneIndex, localT, sc.duration, sc.words, sc.speechDur, globalT, cursor);
     }
 
     const buf = await page.screenshot({ type: 'jpeg', quality: 95 });
@@ -780,7 +778,7 @@ async function main() {
     duration: fullDur.toFixed(1),
     voiceEngine: usedEngine,
     shortTitle: ep.shortTitle,
-    youtubeTitle: ep.youtubeTitle || `${ep.shortTitle} #shorts`,
+    youtubeTitle: (ep.youtubeTitle || ep.shortTitle || '').replace(/\s*#shorts\b/gi, '').trim(),
     youtubeTags: Array.isArray(ep.youtubeTags) && ep.youtubeTags.length ? ep.youtubeTags : ['tarih', 'shorts', 'belgesel', 'animasyon', 'tarihexe'],
     socialCaption: ep.socialCaption
   };
