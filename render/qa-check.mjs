@@ -11,7 +11,7 @@ function runCmd(bin, args) {
 }
 
 // 7-Stage Automated Video Quality Gate (runs BEFORE publishing to YouTube/Instagram!)
-export async function runQualityGate({ videoPath, title = '', caption = '', voiceEngine = '' }) {
+export async function runQualityGate({ videoPath, title = '', caption = '', voiceEngine = '', requireSadaltager = true }) {
   const issues = [];
   const checks = [];
   fs.rmSync(QA_TMP, { recursive: true, force: true });
@@ -90,20 +90,37 @@ export async function runQualityGate({ videoPath, title = '', caption = '', voic
     checks.push(`Görsel kare kontrolü: 5/5 sağlam ✅`);
   }
 
-  // 5. Text metadata sanity check
+  // 5. Text metadata & single-voice Sadaltager sanity check
   if (!title || title.length < 6) issues.push('Başlık çok kısa veya boş');
   if (!caption || caption.length < 20) issues.push('Açıklama çok kısa veya boş');
+
+  if (requireSadaltager) {
+    const ve = String(voiceEngine || '').trim();
+    if (!ve) {
+      issues.push('Ses motoru (voiceEngine) eksik — Sadaltager tek ses garantisi doğrulanamadı');
+    } else if (/msedgetts|ahmetneural/i.test(ve) || !/sadaltager/i.test(ve)) {
+      issues.push(`Yasaklı/fallback ses motoru tespit edildi: "${ve}" (Sadaltager zorunlu)`);
+    } else {
+      checks.push(`Ses motoru: ${ve} ✅`);
+    }
+  }
 
   // If hard technical checks already failed, block publish immediately!
   if (issues.length > 0) {
     return { pass: false, score: 3, issues, checks, sampleFrame: framePaths[0] || null };
   }
 
-  // 6. Gemini Vision AI Visual QA (checks overlapping text, broken layout, Turkish legibility)
-  let aiScore = 9;
-  let aiNote = 'Teknik kontroller tamam';
+  // 6. Gemini Vision AI Visual QA (FAIL-CLOSED: checks overlapping text, broken layout, Turkish legibility)
+  let aiScore = 0;
+  let aiNote = 'Vision QA tamamlanmadı';
   const apiKey = process.env.GEMINI_API_KEY;
-  if (apiKey && framePaths.length >= 3) {
+  if (!apiKey) {
+    aiNote = 'GEMINI_API_KEY eksik — Vision QA çalıştırılamadı';
+    issues.push(`AI Görsel Denetim başarısız (fail-closed): ${aiNote}`);
+  } else if (framePaths.length < 3) {
+    aiNote = `Yetersiz örnek kare (${framePaths.length}/5) — Vision QA çalıştırılamadı`;
+    issues.push(`AI Görsel Denetim başarısız (fail-closed): ${aiNote}`);
+  } else {
     const parts = framePaths.map(fp => ({
       inlineData: { mimeType: 'image/jpeg', data: fs.readFileSync(fp).toString('base64') }
     }));
@@ -120,6 +137,9 @@ SADECE şu JSON'u döndür:
     });
 
     const models = ['gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite'];
+    let visionCompleted = false;
+    const visionErrors = [];
+
     for (const m of models) {
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
@@ -131,18 +151,34 @@ SADECE şu JSON'u döndür:
             generationConfig: { responseMimeType: 'application/json' }
           })
         });
+        if (!res.ok) {
+          visionErrors.push(`${m}: HTTP ${res.status}`);
+          continue;
+        }
         const data = await res.json();
         const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!raw) continue;
+        if (!raw) {
+          visionErrors.push(`${m}: boş yanıt`);
+          continue;
+        }
         const qa = JSON.parse(raw);
-        aiScore = Number(qa.score) || 8;
-        aiNote = qa.note || aiNote;
+        visionCompleted = true;
+        aiScore = Number(qa.score) || 0;
+        aiNote = qa.note || 'AI değerlendirmesi alındı';
         checks.push(`AI Görsel Denetim (${m}): ${aiScore}/10 — ${aiNote}`);
-        if (qa.pass === false && qa.criticalBug) {
-          issues.push(`AI Görsel Hata: ${qa.criticalBug}`);
+        if (qa.pass !== true) {
+          issues.push(`AI Görsel Hata: ${qa.criticalBug || qa.note || 'Vision QA reddetti (pass=false)'}`);
         }
         break;
-      } catch {}
+      } catch (e) {
+        visionErrors.push(`${m}: ${e?.message || String(e)}`);
+      }
+    }
+
+    if (!visionCompleted) {
+      aiScore = 0;
+      aiNote = `Vision QA tüm modellerde başarısız oldu (${visionErrors.slice(0, 3).join('; ') || 'yanıt alınamadı'})`;
+      issues.push(`AI Görsel Denetim başarısız (fail-closed): ${aiNote}`);
     }
   }
 
@@ -167,8 +203,10 @@ if (process.argv[1] && process.argv[1].endsWith('qa-check.mjs') && process.argv[
   }
   runQualityGate({
     videoPath: process.argv[2],
-    title: process.argv[3] || 'Test Başlık #shorts',
-    caption: process.argv[4] || 'Test açıklama metni #tarih #tarihexe'
+    title: process.argv[3] || 'Test Başlık',
+    caption: process.argv[4] || 'Test açıklama metni #tarih #tarihexe',
+    voiceEngine: process.argv[5] || '',
+    requireSadaltager: Boolean(process.argv[5])
   }).then(r => {
     console.log(JSON.stringify(r, null, 2));
     if (!r.pass) process.exit(1);
