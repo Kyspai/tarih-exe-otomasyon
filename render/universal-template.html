@@ -6,7 +6,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 1080px; height: 1920px; overflow: hidden;
-    background: #1A120B; font-family: 'Georgia', 'Times New Roman', serif;
+    background: #1A120B; font-family: 'Liberation Serif', 'DejaVu Serif', Georgia, serif;
   }
   #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
   #grain {
@@ -40,16 +40,16 @@
     opacity: 0;
   }
 
-  /* Karaoke-style serif subtitle with keyword color highlights */
+  /* Karaoke-style serif subtitle with keyword color highlights (YouTube Shorts & IG Reels safe-zone!) */
   #subtitle-wrap {
-    position: absolute; left: 58px; right: 58px; bottom: 285px;
-    text-align: center; z-index: 30; padding: 18px 24px; border-radius: 14px;
+    position: absolute; left: 68px; right: 195px; bottom: 470px;
+    text-align: center; z-index: 30; padding: 16px 22px; border-radius: 14px;
   }
   #subtitle-wrap.on-light { background: rgba(22, 14, 8, 0.76); box-shadow: 0 10px 30px rgba(0,0,0,0.30); }
   #subtitle-wrap.on-dark { background: rgba(8, 6, 4, 0.68); box-shadow: 0 12px 36px rgba(0,0,0,0.55); border: 1px solid rgba(212, 168, 67, 0.22); }
   .sub-word {
-    display: inline-block; font-family: 'Georgia', serif; font-size: 52px; font-weight: 700;
-    line-height: 1.30; margin: 0 6px; color: rgba(255, 250, 240, 0.36);
+    display: inline-block; font-family: 'Liberation Serif', 'DejaVu Serif', Georgia, serif; font-size: 46px; font-weight: 700;
+    line-height: 1.30; margin: 0 5px; color: rgba(255, 250, 240, 0.36);
     text-shadow: 0 4px 16px rgba(0, 0, 0, 0.95);
   }
   .sub-word.active { color: #FFFDF7; transform: scale(1.07); }
@@ -58,7 +58,7 @@
   .sub-word.kw-red.active, .sub-word.kw-red.spoken { color: #FF5C5C; }
 
   .watermark {
-    position: absolute; top: 44px; right: 48px; font-family: 'Consolas', monospace;
+    position: absolute; top: 44px; right: 48px; font-family: 'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace;
     font-size: 24px; letter-spacing: 2px; color: rgba(255, 245, 225, 0.48); z-index: 26;
   }
   .watermark.dark-text { color: rgba(45, 30, 15, 0.48); }
@@ -77,8 +77,15 @@
 </div>
 
 <script src="./node_modules/roughjs/bundled/rough.js"></script>
-<script src="./node_modules/lottie-web/build/player/lottie.min.js"></script>
 <script>
+const FONT_SERIF = "'Liberation Serif', 'DejaVu Serif', Georgia, serif";
+const FONT_SANS = "'DejaVu Sans', 'Liberation Sans', 'Bahnschrift', sans-serif";
+const FONT_MONO = "'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace";
+function fitFontSize(text, baseSize, maxChars, minSize = 22) {
+  const len = String(text || '').length;
+  if (len <= maxChars) return baseSize;
+  return Math.max(minSize, Math.round(baseSize * (maxChars / len)));
+}
 // Generate deterministic hand-drawn Rough.js ink border SVG string for documentary frames
 function roughRectMarkup(x, y, w, h, stroke = '#D4A843', strokeWidth = 3.2, seed = 42) {
   try {
@@ -221,7 +228,7 @@ function drawCharacterSVG({ x = 540, y = 930, scale = 1.7, archetype = 'ottoman_
   const badgeSVG = badge ? `
     <g transform="translate(118, -110) scale(${0.92 + 0.1*Math.sin(talk*8)})">
       <circle cx="0" cy="0" r="34" fill="${badge === '!' ? '#A62C22' : '#E3B84F'}" stroke="#FFFDF7" stroke-width="4"/>
-      <text x="0" y="14" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="44" font-weight="700" fill="${badge === '!' ? '#FFFDF7' : '#1F160E'}">${esc(badge)}</text>
+      <text x="0" y="14" text-anchor="middle" font-family="${FONT_SANS}" font-size="44" font-weight="700" fill="${badge === '!' ? '#FFFDF7' : '#1F160E'}">${esc(badge)}</text>
     </g>` : '';
 
   return `<g transform="translate(${x}, ${y + bob}) scale(${scale})">
@@ -276,6 +283,7 @@ function parseNumeric(valStr) {
 
 // Sleek 0.85s Cinema Documentary Intro (clean obsidian-gold archival title card, zero clutter)
 window.renderIntroFrame = function(ep, t, introDur = 0.85) {
+  ep = ep || window.__EP__ || {};
   const stage = document.getElementById('stage');
   const rig = document.getElementById('camera-rig');
   const particles = document.getElementById('particle-layer');
@@ -318,11 +326,11 @@ window.renderIntroFrame = function(ep, t, introDur = 0.85) {
     <rect x="78" y="78" width="924" height="1764" rx="12" fill="none" stroke="rgba(212,168,67,0.14)" stroke-width="1.5"/>
 
     <!-- Minimal Top Brand Eyebrow -->
-    <text x="540" y="545" text-anchor="middle" font-family="Consolas,monospace" font-size="28" fill="#D4A843" letter-spacing="10" opacity="0.88">TARİH.EXE  •  ARŞİV</text>
+    <text x="540" y="545" text-anchor="middle" font-family="${FONT_MONO}" font-size="28" fill="#D4A843" letter-spacing="10" opacity="0.88">TARİH.EXE  •  ARŞİV</text>
 
     <!-- Massive Cinematic Year (auto-sized for long BC years like MÖ 1184) -->
     <g transform="translate(540, 745) scale(${sYear})">
-      <text x="0" y="0" text-anchor="middle" font-family="Georgia,serif" font-size="${String(ep.year || '').length > 4 ? 142 : 196}" font-weight="700" fill="#F2D078" letter-spacing="12">${esc(ep.year || '1453')}</text>
+      <text x="0" y="0" text-anchor="middle" font-family="${FONT_SERIF}" font-size="${String(ep.year || '').length > 4 ? 142 : 196}" font-weight="700" fill="#F2D078" letter-spacing="12">${esc(ep.year || '1453')}</text>
     </g>
 
     <!-- Expanding Golden Hairline Divider -->
@@ -331,19 +339,20 @@ window.renderIntroFrame = function(ep, t, introDur = 0.85) {
 
     <!-- Bold Editorial Episode Title -->
     <g transform="translate(540, 930) scale(${sTitle})">
-      <text x="0" y="0" text-anchor="middle" font-family="Georgia,serif" font-size="56" font-weight="700" fill="#FFF8EA" letter-spacing="4">${esc(ep.shortTitle || '')}</text>
-      <text x="0" y="62" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="30" fill="rgba(227,184,79,0.78)" letter-spacing="6">${esc(ep.location || '')}</text>
+      <text x="0" y="0" text-anchor="middle" font-family="${FONT_SERIF}" font-size="${fitFontSize(ep.shortTitle, 56, 20, 34)}" font-weight="700" fill="#FFF8EA" letter-spacing="3">${esc(ep.shortTitle || '')}</text>
+      <text x="0" y="62" text-anchor="middle" font-family="${FONT_SANS}" font-size="30" fill="rgba(227,184,79,0.78)" letter-spacing="6">${esc(ep.location || '')}</text>
     </g>
 
     <!-- Crisp Hook Stamp Accent Pill -->
-    <g transform="translate(540, 1120) scale(${sPill})">
+    <g transform="translate(540, 1085) scale(${sPill})">
       <rect x="-320" y="-44" width="640" height="88" rx="44" fill="#9A251D" stroke="#FFD95A" stroke-width="3.5"/>
-      <text x="0" y="15" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="40" font-weight="700" fill="#FFFDF7" letter-spacing="5">${esc(ep.hookStamp || ep.shortTitle)}</text>
+      <text x="0" y="14" text-anchor="middle" font-family="${FONT_SANS}" font-size="${fitFontSize(ep.hookStamp || ep.shortTitle, 38, 18, 24)}" font-weight="700" fill="#FFFDF7" letter-spacing="4">${esc(ep.hookStamp || ep.shortTitle)}</text>
     </g>
   </svg>`;
 };
 
 window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechDur, globalT = 0, totalDuration = 60) {
+  ep = ep || window.__EP__ || {};
   const stage = document.getElementById('stage');
   const rig = document.getElementById('camera-rig');
   const particles = document.getElementById('particle-layer');
@@ -469,34 +478,34 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
         <!-- Bold Top Archival Eyebrow & Title -->
         <g transform="translate(540, 210) scale(${sTop})" filter="url(#txtShadow)">
           <rect x="-280" y="-36" width="560" height="48" rx="24" fill="rgba(12,9,6,0.72)" stroke="#E3B84F" stroke-width="2.5"/>
-          <text x="0" y="-3" text-anchor="middle" font-family="Consolas,monospace" font-size="26" font-weight="700" fill="#FFD95A" letter-spacing="5">${esc(ep.year)}  •  ${esc(ep.location || 'TARİH.EXE')}</text>
-          <text x="0" y="76" text-anchor="middle" font-family="Georgia,serif" font-size="64" font-weight="700" fill="#FFFDF7" letter-spacing="2">${esc(ep.shortTitle)}</text>
+          <text x="0" y="-3" text-anchor="middle" font-family="${FONT_MONO}" font-size="25" font-weight="700" fill="#FFD95A" letter-spacing="4">${esc(ep.year)}  •  ${esc(ep.location || 'TARİH.EXE')}</text>
+          <text x="0" y="76" text-anchor="middle" font-family="${FONT_SERIF}" font-size="${fitFontSize(ep.shortTitle, 60, 18, 36)}" font-weight="700" fill="#FFFDF7" letter-spacing="2">${esc(ep.shortTitle)}</text>
         </g>
-        <!-- Bold Crimson Hook Stamp Pill -->
-        <g transform="translate(540, 1170) scale(${sPill})" filter="url(#txtShadow)">
-          <rect x="-350" y="-44" width="700" height="88" rx="44" fill="rgba(166,34,26,0.92)" stroke="#FFD95A" stroke-width="4"/>
-          <text x="0" y="15" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="44" font-weight="700" fill="#FFFDF7" letter-spacing="5">${esc(ep.hookStamp)}</text>
+        <!-- Bold Crimson Hook Stamp Pill (Safe-Zone: x < 900, well above subtitle) -->
+        <g transform="translate(480, 1085) scale(${sPill})" filter="url(#txtShadow)">
+          <rect x="-350" y="-42" width="700" height="84" rx="42" fill="rgba(166,34,26,0.92)" stroke="#FFD95A" stroke-width="4"/>
+          <text x="0" y="14" text-anchor="middle" font-family="${FONT_SANS}" font-size="${fitFontSize(ep.hookStamp, 40, 20, 26)}" font-weight="700" fill="#FFFDF7" letter-spacing="4">${esc(ep.hookStamp)}</text>
         </g>
       </svg>`;
     } else {
       const roughFrame = roughRectMarkup(-448, -273, 896, 546, '#FFD95A', 3.5, 17);
       const visualCenter = hasHookArt
-        ? `<g transform="translate(540, ${(745 + floatY).toFixed(1)}) scale(${(sStage * (1.03 + Math.min(t, 4) * 0.032)).toFixed(4)})">
+        ? `<g transform="translate(540, ${(720 + floatY).toFixed(1)}) scale(${(sStage * (1.03 + Math.min(t, 4) * 0.032)).toFixed(4)})">
              <rect x="-445" y="-270" width="890" height="540" rx="24" fill="rgba(20,13,7,0.92)" stroke="#FFD95A" stroke-width="6"/>
              <rect x="-431" y="-256" width="862" height="512" rx="18" fill="#1E1610" stroke="rgba(212,168,67,0.35)" stroke-width="2.5"/>
              <svg x="-400" y="-240" width="800" height="480" viewBox="0 0 700 420">${ep.hookSvg}</svg>
              ${roughFrame}
            </g>`
-        : `${drawCharacterSVG({ x: 540, y: 800, scale: 1.62 * sStage, archetype: ep.characterArchetype || 'ottoman_young', expr: 'shock', bob: floatY * 0.6, blink: (t % 2.1) > 1.98, talk: t, badge: '?' })}`;
+        : `${drawCharacterSVG({ x: 540, y: 780, scale: 1.56 * sStage, archetype: ep.characterArchetype || 'ottoman_young', expr: 'shock', bob: floatY * 0.6, blink: (t % 2.1) > 1.98, talk: t, badge: '?' })}`;
       svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920">
-        <g transform="translate(540, 235) scale(${sTop})">
-          <text x="0" y="0" text-anchor="middle" font-family="Consolas,monospace" font-size="30" font-weight="700" fill="#E3B84F" letter-spacing="6">${esc(ep.year)}  •  ${esc(ep.location || 'TARİH.EXE')}</text>
-          <text x="0" y="64" text-anchor="middle" font-family="Georgia,serif" font-size="56" font-weight="700" fill="#FFF8EA" letter-spacing="3">${esc(ep.shortTitle)}</text>
+        <g transform="translate(540, 225) scale(${sTop})">
+          <text x="0" y="0" text-anchor="middle" font-family="${FONT_MONO}" font-size="28" font-weight="700" fill="#E3B84F" letter-spacing="5">${esc(ep.year)}  •  ${esc(ep.location || 'TARİH.EXE')}</text>
+          <text x="0" y="64" text-anchor="middle" font-family="${FONT_SERIF}" font-size="${fitFontSize(ep.shortTitle, 54, 18, 34)}" font-weight="700" fill="#FFF8EA" letter-spacing="2">${esc(ep.shortTitle)}</text>
         </g>
         ${visualCenter}
-        <g transform="translate(540, 1110) scale(${sPill})">
-          <rect x="-350" y="-44" width="700" height="88" rx="44" fill="#9A251D" stroke="#FFD95A" stroke-width="4"/>
-          <text x="0" y="15" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="42" font-weight="700" fill="#FFFDF7" letter-spacing="5">${esc(ep.hookStamp)}</text>
+        <g transform="translate(480, 1085) scale(${sPill})">
+          <rect x="-350" y="-42" width="700" height="84" rx="42" fill="#9A251D" stroke="#FFD95A" stroke-width="4"/>
+          <text x="0" y="14" text-anchor="middle" font-family="${FONT_SANS}" font-size="${fitFontSize(ep.hookStamp, 38, 20, 26)}" font-weight="700" fill="#FFFDF7" letter-spacing="4">${esc(ep.hookStamp)}</text>
         </g>
       </svg>`;
     }
@@ -511,7 +520,7 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
     const offset = (1 - slide) * 520;
     const sCard = spring(t, 0.55, 0.4);
     svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920">
-      <text x="540" y="330" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="36" fill="#D4A843" letter-spacing="6">ZAMAN ÇİZELGESİ</text>
+      <text x="540" y="330" text-anchor="middle" font-family="${FONT_SANS}" font-size="36" fill="#D4A843" letter-spacing="6">ZAMAN ÇİZELGESİ</text>
       <line x1="0" y1="620" x2="1080" y2="620" stroke="#D4A843" stroke-width="6" opacity="0.6"/>
       <g transform="translate(${offset.toFixed(1)}, 0)">
         ${[-2,-1,0,1,2].map(step => {
@@ -519,13 +528,13 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
           const active = step === 0;
           const yr = isBC ? numYear - step * 25 : numYear + step * 25;
           return `<circle cx="${cx}" cy="620" r="${active ? 26 : 12}" fill="${active ? '#A62C22' : '#D4A843'}" stroke="#FFF7E6" stroke-width="${active ? 6 : 2}"/>
-                  <text x="${cx}" y="${active ? 560 : 580}" text-anchor="middle" font-family="Georgia,serif" font-size="${active ? 64 : 36}" font-weight="700" fill="${active ? '#FFD95A' : 'rgba(255,247,230,0.45)'}">${fmt(yr)}</text>`;
+                  <text x="${cx}" y="${active ? 560 : 580}" text-anchor="middle" font-family="${FONT_SERIF}" font-size="${active ? 64 : 36}" font-weight="700" fill="${active ? '#FFD95A' : 'rgba(255,247,230,0.45)'}">${fmt(yr)}</text>`;
         }).join('')}
       </g>
-      <g transform="translate(540, 920) scale(${sCard})">
-        <rect x="-410" y="-115" width="820" height="230" rx="16" fill="#1A120B" stroke="#D4A843" stroke-width="5"/>
-        <text x="0" y="-22" text-anchor="middle" font-family="Georgia,serif" font-size="58" font-weight="700" fill="#E3B84F">${esc(ep.location)}</text>
-        <text x="0" y="48" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="38" fill="#FFF7E6" letter-spacing="3">${esc(ep.timelineEvent || ep.shortTitle)}</text>
+      <g transform="translate(485, 920) scale(${sCard})">
+        <rect x="-385" y="-115" width="770" height="230" rx="16" fill="#1A120B" stroke="#D4A843" stroke-width="5"/>
+        <text x="0" y="-22" text-anchor="middle" font-family="${FONT_SERIF}" font-size="${fitFontSize(ep.location, 54, 18, 34)}" font-weight="700" fill="#E3B84F">${esc(ep.location)}</text>
+        <text x="0" y="48" text-anchor="middle" font-family="${FONT_SANS}" font-size="${fitFontSize(ep.timelineEvent || ep.shortTitle, 36, 22, 24)}" fill="#FFF7E6" letter-spacing="2">${esc(ep.timelineEvent || ep.shortTitle)}</text>
       </g>
     </svg>`;
   }
@@ -550,13 +559,13 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
         <image href="${art1}" x="0" y="0" width="1080" height="1920" preserveAspectRatio="xMidYMid slice"
                transform="translate(${panX}, 0) scale(${kb})" style="filter: sepia(0.14) contrast(1.14) brightness(0.92); transform-origin: 540px 960px;"/>
         <rect x="0" y="0" width="1080" height="1920" fill="url(#cineVig1)"/>
-        <g transform="translate(540, 235) scale(${sTag})">
-          <rect x="-390" y="-48" width="780" height="96" rx="14" fill="rgba(12,9,6,0.82)" stroke="#E3B84F" stroke-width="3.5"/>
-          <text x="0" y="16" text-anchor="middle" font-family="Georgia,serif" font-size="46" font-weight="700" fill="#FFD95A" letter-spacing="4">${esc(ep.characterName)}</text>
+        <g transform="translate(540, 225) scale(${sTag})">
+          <rect x="-360" y="-46" width="720" height="92" rx="14" fill="rgba(12,9,6,0.82)" stroke="#E3B84F" stroke-width="3.5"/>
+          <text x="0" y="15" text-anchor="middle" font-family="${FONT_SERIF}" font-size="${fitFontSize(ep.characterName, 44, 20, 28)}" font-weight="700" fill="#FFD95A" letter-spacing="3">${esc(ep.characterName)}</text>
         </g>
-        <g transform="translate(540, 1170) scale(${spring(t, 0.38, 0.32)})">
-          <rect x="-280" y="-34" width="560" height="68" rx="34" fill="rgba(166,34,26,0.92)" stroke="#FFD95A" stroke-width="3"/>
-          <text x="0" y="11" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="30" font-weight="700" fill="#FFFDF7" letter-spacing="4">${esc(ep.year)} • ${esc(ep.location || 'ARŞİV')}</text>
+        <g transform="translate(480, 1085) scale(${spring(t, 0.38, 0.32)})">
+          <rect x="-290" y="-34" width="580" height="68" rx="34" fill="rgba(166,34,26,0.92)" stroke="#FFD95A" stroke-width="3"/>
+          <text x="0" y="11" text-anchor="middle" font-family="${FONT_SANS}" font-size="${fitFontSize(`${ep.year} • ${ep.location || 'ARŞİV'}`, 28, 24, 20)}" font-weight="700" fill="#FFFDF7" letter-spacing="3">${esc(ep.year)} • ${esc(ep.location || 'ARŞİV')}</text>
         </g>
       </svg>`;
     } else {
@@ -567,10 +576,10 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
         <path d="M 0 1040 L 160 960 L 340 1040 L 540 950 L 780 1040 L 1080 970 L 1080 1920 L 0 1920 Z" fill="#3D4652"/>
         <line x1="165" y1="360" x2="165" y2="1080" stroke="#4A3020" stroke-width="8"/>
         <path d="M 165 372 Q 240 ${358 + wave} 315 372 L 315 478 Q 240 ${464 + wave} 165 478 Z" fill="#A62C22"/>
-        ${drawCharacterSVG({ x: 560, y: 940, scale: 1.78 * sC, archetype: ep.characterArchetype || 'ottoman_young', expr: 'serious', bob: Math.sin(t*2.8)*5, blink: (t%2.3)>2.18, talk: t, badge: '!' })}
-        <g transform="translate(540, 295) scale(${sTag})">
+        ${drawCharacterSVG({ x: 540, y: 890, scale: 1.66 * sC, archetype: ep.characterArchetype || 'ottoman_young', expr: 'serious', bob: Math.sin(t*2.8)*5, blink: (t%2.3)>2.18, talk: t, badge: '!' })}
+        <g transform="translate(540, 285) scale(${sTag})">
           <rect x="-350" y="-44" width="700" height="88" rx="10" fill="#1F160E" stroke="#D4A843" stroke-width="4"/>
-          <text x="0" y="14" text-anchor="middle" font-family="Georgia,serif" font-size="44" font-weight="700" fill="#E3B84F" letter-spacing="4">${esc(ep.characterName)}</text>
+          <text x="0" y="14" text-anchor="middle" font-family="${FONT_SERIF}" font-size="${fitFontSize(ep.characterName, 44, 20, 28)}" font-weight="700" fill="#E3B84F" letter-spacing="3">${esc(ep.characterName)}</text>
         </g>
       </svg>`;
     }
@@ -581,45 +590,45 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
     const move = easeOut(t, 0.15, 0.95);
     const clash = spring(t, 1.15, 0.35);
     svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920">
-      <text x="540" y="268" text-anchor="middle" font-family="Georgia,serif" font-size="58" font-weight="700" fill="#E3B84F" letter-spacing="6">${esc(ep.location || 'TAKTİK HARİTA')}</text>
+      <text x="540" y="268" text-anchor="middle" font-family="${FONT_SERIF}" font-size="${fitFontSize(ep.location || 'TAKTİK HARİTA', 54, 18, 34)}" font-weight="700" fill="#E3B84F" letter-spacing="5">${esc(ep.location || 'TAKTİK HARİTA')}</text>
       <!-- Realistic Antique Cartography Frame -->
-      <rect x="76" y="320" width="928" height="920" rx="14" fill="#1D3645" stroke="#D4A843" stroke-width="6"/>
-      <clipPath id="mapClip"><rect x="82" y="326" width="916" height="908" rx="10"/></clipPath>
+      <rect x="76" y="320" width="928" height="840" rx="14" fill="#1D3645" stroke="#D4A843" stroke-width="6"/>
+      <clipPath id="mapClip"><rect x="82" y="326" width="916" height="828" rx="10"/></clipPath>
       <g clip-path="url(#mapClip)">
         ${(ep.realMapSvg && ep.realMapSvg.length > 60) ? ep.realMapSvg : `
         <!-- Deep sea bathymetry contours (fallback) -->
         <path d="M 82 650 Q 260 580 420 670 T 760 610 T 998 690 L 998 990 Q 740 910 520 980 T 82 920 Z" fill="#25485B"/>
         <path d="M 82 700 Q 280 640 440 720 T 780 670 T 998 740 L 998 920 Q 720 850 500 910 T 82 860 Z" fill="#2E596E"/>
         <path d="M 82 326 L 998 326 L 998 655 L 920 635 L 860 660 L 790 615 L 710 640 L 645 605 L 580 645 L 495 620 L 420 665 L 335 615 L 250 645 L 165 605 L 82 630 Z" fill="#C9B48B" stroke="#6E5739" stroke-width="4"/>
-        <path d="M 82 915 L 175 885 L 255 920 L 345 875 L 430 910 L 515 865 L 610 905 L 705 860 L 795 900 L 895 865 L 998 895 L 998 1234 L 82 1234 Z" fill="#BDA476" stroke="#6E5739" stroke-width="4"/>
+        <path d="M 82 915 L 175 885 L 255 920 L 345 875 L 430 910 L 515 865 L 610 905 L 705 860 L 795 900 L 895 865 L 998 895 L 998 1154 L 82 1154 Z" fill="#BDA476" stroke="#6E5739" stroke-width="4"/>
         <ellipse cx="290" cy="470" rx="145" ry="72" fill="none" stroke="rgba(90,65,38,0.38)" stroke-width="2.5"/>
-        <ellipse cx="775" cy="1075" rx="165" ry="78" fill="none" stroke="rgba(90,65,38,0.38)" stroke-width="2.5"/>
+        <ellipse cx="775" cy="1035" rx="165" ry="72" fill="none" stroke="rgba(90,65,38,0.38)" stroke-width="2.5"/>
         <path d="M 210 495 L 250 435 L 285 485 L 325 425 L 370 495" fill="none" stroke="#5A4228" stroke-width="4.5" stroke-linejoin="round"/>
-        <path d="M 690 1095 L 735 1030 L 775 1085 L 815 1020 L 860 1095" fill="none" stroke="#5A4228" stroke-width="4.5" stroke-linejoin="round"/>
+        <path d="M 690 1055 L 735 995 L 775 1045 L 815 985 L 860 1055" fill="none" stroke="#5A4228" stroke-width="4.5" stroke-linejoin="round"/>
         `}
-        <!-- Antique Compass Rose (Top-Right of map) -->
-        <g transform="translate(895, 425) rotate(${Math.sin(t*1.2)*6})">
-          <circle cx="0" cy="0" r="46" fill="rgba(26,18,11,0.72)" stroke="#E3B84F" stroke-width="3"/>
+        <!-- Antique Compass Rose (Top-Right of map, high-contrast gold K label) -->
+        <g transform="translate(855, 425) rotate(${Math.sin(t*1.2)*6})">
+          <circle cx="0" cy="0" r="46" fill="rgba(26,18,11,0.78)" stroke="#E3B84F" stroke-width="3"/>
           <polygon points="0,-38 8,-8 38,0 8,8 0,38 -8,8 -38,0 -8,-8" fill="#E3B84F"/>
-          <text x="0" y="-48" text-anchor="middle" font-family="Georgia,serif" font-size="22" font-weight="700" fill="#2A1D12">K</text>
+          <text x="0" y="-50" text-anchor="middle" font-family="${FONT_SERIF}" font-size="24" font-weight="700" fill="#FFD95A">K</text>
         </g>
         <!-- Tactical Advance Arrows -->
-        <path d="M 225 1025 Q 390 885 ${225 + 275*move} ${1025 - 245*move}" fill="none" stroke="#1E140C" stroke-width="16" stroke-dasharray="22 12" opacity="0.45"/>
-        <path d="M 220 1020 Q 385 880 ${220 + 275*move} ${1020 - 245*move}" fill="none" stroke="#E3B84F" stroke-width="11" stroke-dasharray="22 12"/>
-        <path d="M 855 510 Q 690 650 ${855 - 275*move} ${510 + 245*move}" fill="none" stroke="#A62C22" stroke-width="11" stroke-dasharray="22 12"/>
+        <path d="M 225 995 Q 390 865 ${225 + 275*move} ${995 - 235*move}" fill="none" stroke="#1E140C" stroke-width="16" stroke-dasharray="22 12" opacity="0.45"/>
+        <path d="M 220 990 Q 385 860 ${220 + 275*move} ${990 - 235*move}" fill="none" stroke="#E3B84F" stroke-width="11" stroke-dasharray="22 12"/>
+        <path d="M 855 500 Q 690 630 ${855 - 275*move} ${500 + 235*move}" fill="none" stroke="#A62C22" stroke-width="11" stroke-dasharray="22 12"/>
         <!-- Army Unit Markers -->
-        <g transform="translate(${(220 + 215*move).toFixed(0)}, ${(1020 - 175*move).toFixed(0)})">
+        <g transform="translate(${(220 + 215*move).toFixed(0)}, ${(990 - 165*move).toFixed(0)})">
           <rect x="-78" y="-34" width="156" height="68" rx="8" fill="#2A1D12" stroke="#E3B84F" stroke-width="4"/>
-          <text x="0" y="10" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="24" font-weight="700" fill="#E3B84F">${esc((ep.compareLeftLabel || 'TARAF A').slice(0,11))}</text>
+          <text x="0" y="10" text-anchor="middle" font-family="${FONT_SANS}" font-size="24" font-weight="700" fill="#E3B84F">${esc((ep.compareLeftLabel || 'TARAF A').slice(0,11))}</text>
         </g>
-        <g transform="translate(${(855 - 215*move).toFixed(0)}, ${(510 + 175*move).toFixed(0)})">
+        <g transform="translate(${(855 - 215*move).toFixed(0)}, ${(500 + 165*move).toFixed(0)})">
           <rect x="-78" y="-34" width="156" height="68" rx="8" fill="#A62C22" stroke="#FFFDF7" stroke-width="4"/>
-          <text x="0" y="10" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="24" font-weight="700" fill="#FFFDF7">${esc((ep.compareRightLabel || 'TARAF B').slice(0,11))}</text>
+          <text x="0" y="10" text-anchor="middle" font-family="${FONT_SANS}" font-size="24" font-weight="700" fill="#FFFDF7">${esc((ep.compareRightLabel || 'TARAF B').slice(0,11))}</text>
         </g>
         <!-- Clash Spark Burst -->
-        <g transform="translate(540, 770) scale(${clash})">
+        <g transform="translate(540, 750) scale(${clash})">
           <polygon points="0,-74 18,-20 74,0 18,20 0,74 -18,20 -74,0 -18,-20" fill="#FF9E3D" stroke="#FFFDF7" stroke-width="4"/>
-          <text x="0" y="10" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="28" font-weight="700" fill="#1A120B">HAMLE</text>
+          <text x="0" y="10" text-anchor="middle" font-family="${FONT_SANS}" font-size="28" font-weight="700" fill="#1A120B">HAMLE</text>
         </g>
       </g>
     </svg>`;
@@ -630,9 +639,9 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
     const unroll = easeOut(t, 0.08, 0.55);
     const hl = easeOut(t, 0.72, 0.5);
     const seal = spring(t, 1.45, 0.35);
-    const h = 160 + unroll * 680;
+    const h = 160 + unroll * 640;
     svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920">
-      <text x="540" y="250" text-anchor="middle" font-family="Georgia,serif" font-size="56" font-weight="700" fill="#2A1D12" letter-spacing="6">TARİHİ BELGE &amp; KARAR</text>
+      <text x="540" y="250" text-anchor="middle" font-family="${FONT_SERIF}" font-size="54" font-weight="700" fill="#2A1D12" letter-spacing="5">TARİHİ BELGE &amp; KARAR</text>
       <!-- Top Roller -->
       <rect x="130" y="320" width="820" height="44" rx="22" fill="#5A3A20" stroke="#2A1D12" stroke-width="5"/>
       <!-- Unrolling Parchment Body -->
@@ -641,18 +650,18 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
       <rect x="130" y="${(364 + h).toFixed(0)}" width="820" height="44" rx="22" fill="#5A3A20" stroke="#2A1D12" stroke-width="5"/>
       <!-- Decree Content -->
       <g opacity="${easeOut(t, 0.45, 0.35)}">
-        <text x="540" y="500" text-anchor="middle" font-family="Georgia,serif" font-size="38" font-style="italic" fill="#5A4530">${esc(ep.year)} • ${esc(ep.location)}</text>
-        <text x="540" y="640" text-anchor="middle" font-family="Georgia,serif" font-size="50" font-weight="700" fill="#2A1D12">${esc(ep.decreeQuote || ep.shortTitle)}</text>
+        <text x="540" y="495" text-anchor="middle" font-family="${FONT_SERIF}" font-size="36" font-style="italic" fill="#5A4530">${esc(ep.year)} • ${esc(ep.location)}</text>
+        <text x="540" y="630" text-anchor="middle" font-family="${FONT_SERIF}" font-size="${fitFontSize(ep.decreeQuote || ep.shortTitle, 48, 22, 30)}" font-weight="700" fill="#2A1D12">${esc(ep.decreeQuote || ep.shortTitle)}</text>
         <!-- Animated Red Pen Underline -->
-        <line x1="250" y1="668" x2="${(250 + 580*hl).toFixed(0)}" y2="668" stroke="#C0392B" stroke-width="10" stroke-linecap="round"/>
-        <line x1="260" y1="760" x2="820" y2="760" stroke="#C5B59B" stroke-width="6"/>
-        <line x1="260" y1="815" x2="740" y2="815" stroke="#C5B59B" stroke-width="6"/>
+        <line x1="250" y1="658" x2="${(250 + 580*hl).toFixed(0)}" y2="658" stroke="#C0392B" stroke-width="10" stroke-linecap="round"/>
+        <line x1="260" y1="745" x2="820" y2="745" stroke="#C5B59B" stroke-width="6"/>
+        <line x1="260" y1="800" x2="740" y2="800" stroke="#C5B59B" stroke-width="6"/>
       </g>
       <!-- Red Wax Seal Stamp -->
-      <g transform="translate(760, 960) scale(${seal})">
-        <circle cx="0" cy="0" r="76" fill="#A62C22" stroke="#6E1912" stroke-width="8"/>
-        <circle cx="0" cy="0" r="56" fill="none" stroke="#E3B84F" stroke-width="3" stroke-dasharray="8 6"/>
-        <text x="0" y="14" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-weight="700" fill="#E3B84F">MÜHÜR</text>
+      <g transform="translate(740, 930) scale(${seal})">
+        <circle cx="0" cy="0" r="72" fill="#A62C22" stroke="#6E1912" stroke-width="8"/>
+        <circle cx="0" cy="0" r="52" fill="none" stroke="#E3B84F" stroke-width="3" stroke-dasharray="8 6"/>
+        <text x="0" y="13" text-anchor="middle" font-family="${FONT_SERIF}" font-size="32" font-weight="700" fill="#E3B84F">MÜHÜR</text>
       </g>
     </svg>`;
   }
@@ -745,42 +754,44 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
         <image href="${art2}" x="0" y="0" width="1080" height="1920" preserveAspectRatio="xMidYMid slice"
                transform="scale(${kb2})" style="filter: contrast(1.14) brightness(0.88); transform-origin: 540px 960px;"/>
         <rect x="0" y="0" width="1080" height="1920" fill="url(#cineVig2)"/>
-        <g transform="translate(540, 225) scale(${sT})">
-          <text x="0" y="0" text-anchor="middle" font-family="Georgia,serif" font-size="60" font-weight="700" fill="#FFD95A" letter-spacing="4">${esc(ep.diagramTitle || 'GİZLİ DETAY')}</text>
-          <text x="0" y="46" text-anchor="middle" font-family="Consolas,monospace" font-size="26" fill="rgba(255,248,234,0.78)" letter-spacing="4">KRİTİK KIRILMA ANALİZİ</text>
+        <g transform="translate(540, 220) scale(${sT})">
+          <text x="0" y="0" text-anchor="middle" font-family="${FONT_SERIF}" font-size="${fitFontSize(ep.diagramTitle || 'GİZLİ DETAY', 56, 18, 34)}" font-weight="700" fill="#FFD95A" letter-spacing="3">${esc(ep.diagramTitle || 'GİZLİ DETAY')}</text>
+          <text x="0" y="44" text-anchor="middle" font-family="${FONT_MONO}" font-size="25" fill="rgba(255,248,234,0.78)" letter-spacing="4">KRİTİK KIRILMA ANALİZİ</text>
         </g>
-        <!-- 3 Crisp Dark-Glass Animated Tactical Callout Pills -->
+        <!-- 3 Crisp Dark-Glass Animated Tactical Callout Pills (Safe-Zone: x < 900, above subtitle) -->
         ${items.slice(0, 3).map((lbl, idx) => {
           const sc = idx === 0 ? l1Fast : idx === 1 ? l2Fast : l3Fast;
-          const yPos = 945 + idx * 94;
-          return `<g transform="translate(540, ${yPos}) scale(${sc})">
-            <rect x="-390" y="-36" width="780" height="72" rx="14" fill="${idx === 1 ? 'rgba(166,34,26,0.90)' : 'rgba(12,9,6,0.84)'}" stroke="#FFD95A" stroke-width="3"/>
-            <circle cx="-342" cy="0" r="17" fill="#FFD95A"/>
-            <text x="-342" y="7" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="22" font-weight="700" fill="#120D08">${idx + 1}</text>
-            <text x="12" y="12" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="34" font-weight="700" fill="#FFFDF7" letter-spacing="2">${esc(String(lbl || '').toLocaleUpperCase('tr-TR'))}</text>
+          const yPos = 890 + idx * 86;
+          const upLbl = String(lbl || '').toLocaleUpperCase('tr-TR');
+          return `<g transform="translate(485, ${yPos}) scale(${sc})">
+            <rect x="-375" y="-34" width="750" height="68" rx="14" fill="${idx === 1 ? 'rgba(166,34,26,0.90)' : 'rgba(12,9,6,0.84)'}" stroke="#FFD95A" stroke-width="3"/>
+            <circle cx="-328" cy="0" r="16" fill="#FFD95A"/>
+            <text x="-328" y="7" text-anchor="middle" font-family="${FONT_SANS}" font-size="21" font-weight="700" fill="#120D08">${idx + 1}</text>
+            <text x="14" y="11" text-anchor="middle" font-family="${FONT_SANS}" font-size="${fitFontSize(upLbl, 32, 24, 22)}" font-weight="700" fill="#FFFDF7" letter-spacing="1.5">${esc(upLbl)}</text>
           </g>`;
         }).join('')}
       </svg>`;
     } else {
       const diagRough = roughRectMarkup(-414, -254, 828, 508, '#D4A843', 3.2, 53);
       svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920">
-        <g transform="translate(540, 230) scale(${sT})">
-          <text x="0" y="0" text-anchor="middle" font-family="Georgia,serif" font-size="60" font-weight="700" fill="#FFD95A" letter-spacing="5">${esc(ep.diagramTitle || 'STRATEJİK KESİT')}</text>
-          <text x="0" y="48" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-style="italic" fill="rgba(255,248,234,0.75)">plan &amp; teknik analiz</text>
+        <g transform="translate(540, 220) scale(${sT})">
+          <text x="0" y="0" text-anchor="middle" font-family="${FONT_SERIF}" font-size="${fitFontSize(ep.diagramTitle || 'STRATEJİK KESİT', 56, 18, 34)}" font-weight="700" fill="#FFD95A" letter-spacing="4">${esc(ep.diagramTitle || 'STRATEJİK KESİT')}</text>
+          <text x="0" y="46" text-anchor="middle" font-family="${FONT_SERIF}" font-size="32" font-style="italic" fill="rgba(255,248,234,0.75)">plan &amp; teknik analiz</text>
         </g>
-        <g transform="translate(540, 610) scale(${sArt})">
+        <g transform="translate(540, 575) scale(${(0.92 * sArt).toFixed(4)})">
           <rect x="-410" y="-250" width="820" height="500" rx="18" fill="#1B140E" stroke="#D4A843" stroke-width="5"/>
           <svg x="-350" y="-210" width="700" height="420" viewBox="0 0 700 420">${customArt}</svg>
           ${diagRough}
         </g>
         ${items.slice(0, 3).map((lbl, idx) => {
           const sc = idx === 0 ? l1Fast : idx === 1 ? l2Fast : l3Fast;
-          const yPos = 955 + idx * 96;
-          return `<g transform="translate(540, ${yPos}) scale(${sc})">
-            <rect x="-380" y="-36" width="760" height="72" rx="12" fill="${idx === 1 ? '#A62C22' : '#1A120B'}" stroke="#D4A843" stroke-width="3"/>
-            <circle cx="-335" cy="0" r="16" fill="#FFD95A"/>
-            <text x="-335" y="7" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="22" font-weight="700" fill="#1F160E">${idx + 1}</text>
-            <text x="12" y="12" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="34" font-weight="700" fill="#FFFDF7" letter-spacing="2">${esc(String(lbl || '').toLocaleUpperCase('tr-TR'))}</text>
+          const yPos = 900 + idx * 86;
+          const upLbl = String(lbl || '').toLocaleUpperCase('tr-TR');
+          return `<g transform="translate(485, ${yPos}) scale(${sc})">
+            <rect x="-375" y="-34" width="750" height="68" rx="12" fill="${idx === 1 ? '#A62C22' : '#1A120B'}" stroke="#D4A843" stroke-width="3"/>
+            <circle cx="-328" cy="0" r="16" fill="#FFD95A"/>
+            <text x="-328" y="7" text-anchor="middle" font-family="${FONT_SANS}" font-size="21" font-weight="700" fill="#1F160E">${idx + 1}</text>
+            <text x="14" y="11" text-anchor="middle" font-family="${FONT_SANS}" font-size="${fitFontSize(upLbl, 32, 24, 22)}" font-weight="700" fill="#FFFDF7" letter-spacing="1.5">${esc(upLbl)}</text>
           </g>`;
         }).join('')}
       </svg>`;
@@ -795,21 +806,21 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
     const lDisp = lNum > 0 ? Math.floor(lNum * p).toLocaleString('tr-TR') : ep.compareLeftVal;
     const rDisp = rNum > 0 ? Math.floor(rNum * p).toLocaleString('tr-TR') : ep.compareRightVal;
     const maxV = Math.max(lNum, rNum, 1);
-    const lBarH = (lNum > 0 ? Math.max(90, (lNum / maxV) * 440) : 180) * p;
-    const rBarH = (rNum > 0 ? Math.max(90, (rNum / maxV) * 440) : 420) * p;
+    const lBarH = (lNum > 0 ? Math.max(85, (lNum / maxV) * 400) : 170) * p;
+    const rBarH = (rNum > 0 ? Math.max(85, (rNum / maxV) * 400) : 390) * p;
 
     svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920">
-      <text x="540" y="300" text-anchor="middle" font-family="Georgia,serif" font-size="56" font-weight="700" fill="#FFF7E6">${esc(ep.compareTitle || 'Güç dengesi nasıldı?')}</text>
-      <text x="540" y="356" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="30" fill="#D4A843" letter-spacing="3">CANLI VERİ KARŞILAŞTIRMASI</text>
-      <line x1="140" y1="1140" x2="940" y2="1140" stroke="#D4A843" stroke-width="5"/>
+      <text x="540" y="295" text-anchor="middle" font-family="${FONT_SERIF}" font-size="${fitFontSize(ep.compareTitle || 'Güç dengesi nasıldı?', 52, 22, 34)}" font-weight="700" fill="#FFF7E6">${esc(ep.compareTitle || 'Güç dengesi nasıldı?')}</text>
+      <text x="540" y="348" text-anchor="middle" font-family="${FONT_SANS}" font-size="28" fill="#D4A843" letter-spacing="3">CANLI VERİ KARŞILAŞTIRMASI</text>
+      <line x1="120" y1="1095" x2="880" y2="1095" stroke="#D4A843" stroke-width="5"/>
       <!-- Left Racing Bar -->
-      <rect x="210" y="${(1140 - lBarH).toFixed(0)}" width="220" height="${lBarH.toFixed(0)}" rx="10" fill="#D4A843"/>
-      <text x="320" y="${(1110 - lBarH).toFixed(0)}" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="74" font-weight="700" fill="#FFF7E6">${esc(lDisp)}</text>
-      <text x="320" y="1195" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="30" fill="#D4A843" letter-spacing="2">${esc(ep.compareLeftLabel)}</text>
+      <rect x="190" y="${(1095 - lBarH).toFixed(0)}" width="215" height="${lBarH.toFixed(0)}" rx="10" fill="#D4A843"/>
+      <text x="297" y="${(1065 - lBarH).toFixed(0)}" text-anchor="middle" font-family="${FONT_SANS}" font-size="${fitFontSize(lDisp, 68, 7, 36)}" font-weight="700" fill="#FFF7E6">${esc(lDisp)}</text>
+      <text x="297" y="1148" text-anchor="middle" font-family="${FONT_SANS}" font-size="${fitFontSize(ep.compareLeftLabel, 28, 16, 20)}" fill="#D4A843" letter-spacing="1.5">${esc(ep.compareLeftLabel)}</text>
       <!-- Right Racing Bar -->
-      <rect x="650" y="${(1140 - rBarH).toFixed(0)}" width="220" height="${rBarH.toFixed(0)}" rx="10" fill="#A62C22" stroke="#FFD95A" stroke-width="4"/>
-      <text x="760" y="${(1110 - rBarH).toFixed(0)}" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="74" font-weight="700" fill="#FFD95A">${esc(rDisp)}</text>
-      <text x="760" y="1195" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="30" fill="#FFF7E6" letter-spacing="2">${esc(ep.compareRightLabel)}</text>
+      <rect x="615" y="${(1095 - rBarH).toFixed(0)}" width="215" height="${rBarH.toFixed(0)}" rx="10" fill="#A62C22" stroke="#FFD95A" stroke-width="4"/>
+      <text x="722" y="${(1065 - rBarH).toFixed(0)}" text-anchor="middle" font-family="${FONT_SANS}" font-size="${fitFontSize(rDisp, 68, 7, 36)}" font-weight="700" fill="#FFD95A">${esc(rDisp)}</text>
+      <text x="722" y="1148" text-anchor="middle" font-family="${FONT_SANS}" font-size="${fitFontSize(ep.compareRightLabel, 28, 16, 20)}" fill="#FFF7E6" letter-spacing="1.5">${esc(ep.compareRightLabel)}</text>
     </svg>`;
   }
 
@@ -820,14 +831,14 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
       <polygon points="0,0 1080,0 1080,760 0,940" fill="#2A1D12"/>
       <polygon points="0,940 1080,760 1080,1920 0,1920" fill="#4A1713"/>
       <line x1="0" y1="940" x2="1080" y2="760" stroke="#E3B84F" stroke-width="10"/>
-      ${drawCharacterSVG({ x: 300, y: 560, scale: 1.25 * sL, archetype: ep.characterArchetype || 'ottoman_young', expr: 'angry', bob: Math.sin(t*3)*4, talk: t })}
-      ${drawCharacterSVG({ x: 780, y: 1080, scale: 1.25 * sR, archetype: ep.rivalArchetype || 'medieval_king', expr: 'angry', bob: Math.cos(t*3)*4, talk: t+1 })}
-      <g transform="translate(540, 850) scale(${sVS})">
-        <circle cx="0" cy="0" r="76" fill="#1A120B" stroke="#FFD95A" stroke-width="8"/>
-        <text x="0" y="24" text-anchor="middle" font-family="Georgia,serif" font-size="68" font-weight="700" fill="#FFD95A">VS</text>
+      ${drawCharacterSVG({ x: 300, y: 550, scale: 1.22 * sL, archetype: ep.characterArchetype || 'ottoman_young', expr: 'angry', bob: Math.sin(t*3)*4, talk: t })}
+      ${drawCharacterSVG({ x: 750, y: 1020, scale: 1.20 * sR, archetype: ep.rivalArchetype || 'medieval_king', expr: 'angry', bob: Math.cos(t*3)*4, talk: t+1 })}
+      <g transform="translate(540, 845) scale(${sVS})">
+        <circle cx="0" cy="0" r="74" fill="#1A120B" stroke="#FFD95A" stroke-width="8"/>
+        <text x="0" y="24" text-anchor="middle" font-family="${FONT_SERIF}" font-size="66" font-weight="700" fill="#FFD95A">VS</text>
       </g>
-      <text x="720" y="420" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="38" font-weight="700" fill="#E3B84F">${esc(ep.characterName)}</text>
-      <text x="350" y="1140" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="38" font-weight="700" fill="#FFF7E6">${esc(ep.rivalName || 'RAKİP GÜÇ')}</text>
+      <text x="700" y="420" text-anchor="middle" font-family="${FONT_SANS}" font-size="${fitFontSize(ep.characterName, 36, 16, 24)}" font-weight="700" fill="#E3B84F">${esc(ep.characterName)}</text>
+      <text x="330" y="1095" text-anchor="middle" font-family="${FONT_SANS}" font-size="${fitFontSize(ep.rivalName || 'RAKİP GÜÇ', 36, 16, 24)}" font-weight="700" fill="#FFF7E6">${esc(ep.rivalName || 'RAKİP GÜÇ')}</text>
     </svg>`;
   }
 
@@ -854,7 +865,7 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
       }).join('')}
       <g transform="translate(540, 290) scale(${sBanner})">
         <rect x="-360" y="-48" width="720" height="96" rx="12" fill="rgba(166,44,34,0.92)" stroke="#FFD95A" stroke-width="4"/>
-        <text x="0" y="16" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="48" font-weight="700" fill="#FFFDF7" letter-spacing="5">${esc(ep.crisisBanner || 'KRİTİK GECE!')}</text>
+        <text x="0" y="16" text-anchor="middle" font-family="${FONT_SANS}" font-size="${fitFontSize(ep.crisisBanner || 'KRİTİK GECE!', 46, 18, 30)}" font-weight="700" fill="#FFFDF7" letter-spacing="4">${esc(ep.crisisBanner || 'KRİTİK GECE!')}</text>
       </g>
     </svg>`;
   }
@@ -863,12 +874,12 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
   else if (stype === 'risk_cards') {
     const cards = ep.riskCards || ['1. BÜYÜK RİSK', '2. ZAMAN BASKISI', '3. GERİ DÖNÜŞ YOK'];
     svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920">
-      <text x="540" y="295" text-anchor="middle" font-family="Georgia,serif" font-size="68" font-weight="700" fill="#2A1D12">KRİTİK FAKTÖRLER</text>
+      <text x="540" y="295" text-anchor="middle" font-family="${FONT_SERIF}" font-size="64" font-weight="700" fill="#2A1D12">KRİTİK FAKTÖRLER</text>
       <line x1="280" y1="328" x2="800" y2="328" stroke="#A62C22" stroke-width="5"/>
       ${cards.slice(0,3).map((c, idx) => `
-        <g transform="translate(540, ${550 + idx*205}) scale(${spring(t, 0.25 + idx*0.42, 0.36)})">
-          <rect x="-395" y="-65" width="790" height="130" rx="14" fill="${idx===1 ? '#A62C22' : '#2A1D12'}"/>
-          <text x="0" y="18" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="46" font-weight="700" fill="${idx===1 ? '#FFFDF7' : '#E3B84F'}" letter-spacing="3">${esc(c)}</text>
+        <g transform="translate(485, ${530 + idx*195}) scale(${spring(t, 0.25 + idx*0.42, 0.36)})">
+          <rect x="-375" y="-62" width="750" height="124" rx="14" fill="${idx===1 ? '#A62C22' : '#2A1D12'}"/>
+          <text x="0" y="16" text-anchor="middle" font-family="${FONT_SANS}" font-size="${fitFontSize(c, 42, 20, 26)}" font-weight="700" fill="${idx===1 ? '#FFFDF7' : '#E3B84F'}" letter-spacing="2">${esc(c)}</text>
         </g>`).join('')}
     </svg>`;
   }
@@ -885,27 +896,27 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
       const sSign = spring(t, 0.12, 0.42);
       svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920">
         <rect x="0" y="0" width="1080" height="72" fill="#7D231B"/>
-        <text x="540" y="255" text-anchor="middle" font-family="Georgia,serif" font-size="62" font-weight="700" fill="#E3B84F" letter-spacing="6">YOL AYRIMI</text>
+        <text x="540" y="255" text-anchor="middle" font-family="${FONT_SERIF}" font-size="60" font-weight="700" fill="#E3B84F" letter-spacing="6">YOL AYRIMI</text>
         <!-- Forking Dirt Roads -->
-        <path d="M 465 1350 L 495 880 L 140 520 L 290 480 L 540 760 L 790 480 L 940 520 L 585 880 L 615 1350 Z" fill="#C2AC82" opacity="0.88" stroke="#5A4530" stroke-width="5"/>
+        <path d="M 465 1220 L 495 850 L 140 500 L 290 460 L 540 735 L 790 460 L 940 500 L 585 850 L 615 1220 Z" fill="#C2AC82" opacity="0.88" stroke="#5A4530" stroke-width="5"/>
         <!-- Signpost in center -->
-        <g transform="translate(540, 760) scale(${sSign})">
-          <rect x="-14" y="-210" width="28" height="390" rx="6" fill="#3B2716" stroke="#E3B84F" stroke-width="3"/>
+        <g transform="translate(500, 740) scale(${sSign})">
+          <rect x="-14" y="-210" width="28" height="360" rx="6" fill="#3B2716" stroke="#E3B84F" stroke-width="3"/>
           <!-- Left Sign -->
           <polygon points="0,-175 -310,-175 -355,-132 -310,-89 0,-89" fill="#2A1D12" stroke="#E3B84F" stroke-width="4"/>
-          <text x="-165" y="-120" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="34" font-weight="700" fill="#E3B84F">${leftLbl}</text>
+          <text x="-165" y="-120" text-anchor="middle" font-family="${FONT_SANS}" font-size="${fitFontSize(ep.scaleLeft || 'GÜVENLİK', 32, 13, 22)}" font-weight="700" fill="#E3B84F">${leftLbl}</text>
           <!-- Right Sign -->
           <polygon points="0,-75 310,-75 355,-32 310,11 0,11" fill="#A62C22" stroke="#FFFDF7" stroke-width="4"/>
-          <text x="165" y="-20" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="34" font-weight="700" fill="#FFFDF7">${rightLbl}</text>
+          <text x="165" y="-20" text-anchor="middle" font-family="${FONT_SANS}" font-size="${fitFontSize(ep.scaleRight || 'ZAFER', 32, 13, 22)}" font-weight="700" fill="#FFFDF7">${rightLbl}</text>
         </g>
         <!-- Indecisive Compass at bottom -->
-        <g transform="translate(540, 1115)">
-          <circle cx="0" cy="0" r="105" fill="#1A120B" stroke="#E3B84F" stroke-width="8"/>
+        <g transform="translate(500, 1055)">
+          <circle cx="0" cy="0" r="90" fill="#1A120B" stroke="#E3B84F" stroke-width="8"/>
           <g transform="rotate(${needle.toFixed(1)})">
-            <polygon points="0,-78 14,0 0,16 -14,0" fill="#A62C22"/>
-            <polygon points="0,78 14,0 0,-16 -14,0" fill="#E3B84F"/>
+            <polygon points="0,-68 12,0 0,14 -12,0" fill="#A62C22"/>
+            <polygon points="0,68 12,0 0,-14 -12,0" fill="#E3B84F"/>
           </g>
-          <circle cx="0" cy="0" r="10" fill="#FFFDF7"/>
+          <circle cx="0" cy="0" r="9" fill="#FFFDF7"/>
         </g>
       </svg>`;
     } else if (variant === 'chess') {
@@ -914,19 +925,19 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
       const hoverY = -35 + Math.abs(Math.cos(t * 2.6)) * -28;
       svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920">
         <rect x="0" y="0" width="1080" height="72" fill="#7D231B"/>
-        <text x="540" y="255" text-anchor="middle" font-family="Georgia,serif" font-size="62" font-weight="700" fill="#E3B84F" letter-spacing="6">KRİTİK HAMLE</text>
+        <text x="540" y="255" text-anchor="middle" font-family="${FONT_SERIF}" font-size="60" font-weight="700" fill="#E3B84F" letter-spacing="6">KRİTİK HAMLE</text>
         <!-- Perspective Chessboard -->
-        <g transform="translate(540, 890)">
-          <polygon points="-420,160 -260,-150 260,-150 420,160" fill="#2A1D12" stroke="#E3B84F" stroke-width="8"/>
-          <polygon points="-260,-150 0,-150 0,0 -340,0" fill="#E7DBC2" opacity="0.88"/>
-          <polygon points="0,0 340,0 420,160 0,160" fill="#E7DBC2" opacity="0.88"/>
+        <g transform="translate(495, 865)">
+          <polygon points="-395,155 -245,-145 245,-145 395,155" fill="#2A1D12" stroke="#E3B84F" stroke-width="8"/>
+          <polygon points="-245,-145 0,-145 0,0 -320,0" fill="#E7DBC2" opacity="0.88"/>
+          <polygon points="0,0 320,0 395,155 0,155" fill="#E7DBC2" opacity="0.88"/>
           <!-- Left & Right Target Squares -->
-          <rect x="-320" y="30" width="230" height="74" rx="10" fill="#2A1D12" stroke="#E3B84F" stroke-width="4"/>
-          <text x="-205" y="78" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="30" font-weight="700" fill="#E3B84F">${leftLbl}</text>
-          <rect x="90" y="30" width="230" height="74" rx="10" fill="#A62C22" stroke="#FFFDF7" stroke-width="4"/>
-          <text x="205" y="78" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="30" font-weight="700" fill="#FFFDF7">${rightLbl}</text>
+          <rect x="-310" y="28" width="230" height="74" rx="10" fill="#2A1D12" stroke="#E3B84F" stroke-width="4"/>
+          <text x="-195" y="76" text-anchor="middle" font-family="${FONT_SANS}" font-size="${fitFontSize(ep.scaleLeft || 'GÜVENLİK', 28, 12, 20)}" font-weight="700" fill="#E3B84F">${leftLbl}</text>
+          <rect x="80" y="28" width="230" height="74" rx="10" fill="#A62C22" stroke="#FFFDF7" stroke-width="4"/>
+          <text x="195" y="76" text-anchor="middle" font-family="${FONT_SANS}" font-size="${fitFontSize(ep.scaleRight || 'ZAFER', 28, 12, 20)}" font-weight="700" fill="#FFFDF7">${rightLbl}</text>
           <!-- Floating Golden King Chess Piece -->
-          <g transform="translate(${hoverX.toFixed(1)}, ${(hoverY - 120).toFixed(1)})">
+          <g transform="translate(${hoverX.toFixed(1)}, ${(hoverY - 115).toFixed(1)})">
             <rect x="-10" y="-170" width="20" height="54" fill="#FFD95A"/>
             <rect x="-26" y="-154" width="52" height="18" fill="#FFD95A"/>
             <path d="M -52 -112 L 52 -112 L 34 -42 L 46 85 L -46 85 L -34 -42 Z" fill="#E3B84F" stroke="#5A3D10" stroke-width="5"/>
@@ -939,22 +950,22 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
       const sand = clamp(t / Math.max(duration, 1), 0, 1);
       svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920">
         <rect x="0" y="0" width="1080" height="72" fill="#7D231B"/>
-        <text x="540" y="255" text-anchor="middle" font-family="Georgia,serif" font-size="62" font-weight="700" fill="#E3B84F" letter-spacing="6">ZAMAN DARALIYOR</text>
-        <g transform="translate(540, 770) scale(${spring(t, 0.1, 0.42)})">
-          <rect x="-165" y="-250" width="330" height="34" rx="10" fill="#D4A843"/>
-          <rect x="-165" y="216" width="330" height="34" rx="10" fill="#D4A843"/>
-          <path d="M -135 -216 L 135 -216 C 135 -70, 22 -24, 18 0 C 22 24, 135 70, 135 216 L -135 216 C -135 70, -22 24, -18 0 C -22 -24, -135 -70, -135 -216 Z" fill="rgba(255,247,230,0.14)" stroke="#E3B84F" stroke-width="10"/>
+        <text x="540" y="255" text-anchor="middle" font-family="${FONT_SERIF}" font-size="60" font-weight="700" fill="#E3B84F" letter-spacing="6">ZAMAN DARALIYOR</text>
+        <g transform="translate(490, 745) scale(${spring(t, 0.1, 0.42)})">
+          <rect x="-165" y="-245" width="330" height="34" rx="10" fill="#D4A843"/>
+          <rect x="-165" y="211" width="330" height="34" rx="10" fill="#D4A843"/>
+          <path d="M -135 -211 L 135 -211 C 135 -70, 22 -24, 18 0 C 22 24, 135 70, 135 211 L -135 211 C -135 70, -22 24, -18 0 C -22 -24, -135 -70, -135 -211 Z" fill="rgba(255,247,230,0.14)" stroke="#E3B84F" stroke-width="10"/>
           <!-- Falling sand stream -->
-          <line x1="0" y1="0" x2="0" y2="210" stroke="#FFD95A" stroke-width="8" stroke-dasharray="14 8"/>
-          <path d="M -105 210 C -60 ${(190 - sand*110).toFixed(0)}, 60 ${(190 - sand*110).toFixed(0)}, 105 210 Z" fill="#E3B84F"/>
+          <line x1="0" y1="0" x2="0" y2="206" stroke="#FFD95A" stroke-width="8" stroke-dasharray="14 8"/>
+          <path d="M -105 206 C -60 ${(186 - sand*108).toFixed(0)}, 60 ${(186 - sand*108).toFixed(0)}, 105 206 Z" fill="#E3B84F"/>
         </g>
-        <g transform="translate(260, 1135) scale(${spring(t, 0.35, 0.38)})">
-          <rect x="-185" y="-44" width="370" height="88" rx="12" fill="#2A1D12" stroke="#E3B84F" stroke-width="4"/>
-          <text x="0" y="14" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="34" font-weight="700" fill="#E3B84F">${leftLbl}</text>
+        <g transform="translate(260, 1080) scale(${spring(t, 0.35, 0.38)})">
+          <rect x="-175" y="-42" width="350" height="84" rx="12" fill="#2A1D12" stroke="#E3B84F" stroke-width="4"/>
+          <text x="0" y="12" text-anchor="middle" font-family="${FONT_SANS}" font-size="${fitFontSize(ep.scaleLeft || 'GÜVENLİK', 32, 14, 22)}" font-weight="700" fill="#E3B84F">${leftLbl}</text>
         </g>
-        <g transform="translate(820, 1135) scale(${spring(t, 0.55, 0.38)})">
-          <rect x="-185" y="-44" width="370" height="88" rx="12" fill="#A62C22" stroke="#FFFDF7" stroke-width="4"/>
-          <text x="0" y="14" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="34" font-weight="700" fill="#FFFDF7">${rightLbl}</text>
+        <g transform="translate(700, 1080) scale(${spring(t, 0.55, 0.38)})">
+          <rect x="-175" y="-42" width="350" height="84" rx="12" fill="#A62C22" stroke="#FFFDF7" stroke-width="4"/>
+          <text x="0" y="12" text-anchor="middle" font-family="${FONT_SANS}" font-size="${fitFontSize(ep.scaleRight || 'ZAFER', 32, 14, 22)}" font-weight="700" fill="#FFFDF7">${rightLbl}</text>
         </g>
       </svg>`;
     } else {
@@ -968,20 +979,20 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
           <rect x="-26" y="170" width="52" height="76" rx="6" fill="#2A1D12" stroke="#D4A843" stroke-width="4"/>
           <circle cx="0" cy="208" r="16" fill="#FFD966" opacity="0.9"/>
         </g>
-        <g transform="translate(560, 640) scale(${sScale})">
-          <rect x="-12" y="-120" width="24" height="340" fill="#D4A843"/>
-          <rect x="-130" y="210" width="260" height="28" rx="6" fill="#D4A843"/>
+        <g transform="translate(500, 610) scale(${sScale})">
+          <rect x="-12" y="-120" width="24" height="320" fill="#D4A843"/>
+          <rect x="-130" y="190" width="260" height="28" rx="6" fill="#D4A843"/>
           <g transform="translate(0, -110) rotate(${tilt})">
-            <rect x="-320" y="-10" width="640" height="20" rx="6" fill="#E3B84F"/>
-            <line x1="-280" y1="10" x2="-340" y2="160" stroke="#D4A843" stroke-width="4"/><line x1="-280" y1="10" x2="-220" y2="160" stroke="#D4A843" stroke-width="4"/>
-            <ellipse cx="-280" cy="165" rx="100" ry="20" fill="#D4A843"/>
-            <text x="-280" y="135" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="28" font-weight="700" fill="#FFF7E6">${leftLbl}</text>
-            <line x1="280" y1="10" x2="220" y2="160" stroke="#D4A843" stroke-width="4"/><line x1="280" y1="10" x2="340" y2="160" stroke="#D4A843" stroke-width="4"/>
-            <ellipse cx="280" cy="165" rx="100" ry="20" fill="#D4A843"/>
-            <text x="280" y="135" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="28" font-weight="700" fill="#FFF7E6">${rightLbl}</text>
+            <rect x="-300" y="-10" width="600" height="20" rx="6" fill="#E3B84F"/>
+            <line x1="-260" y1="10" x2="-320" y2="160" stroke="#D4A843" stroke-width="4"/><line x1="-260" y1="10" x2="-200" y2="160" stroke="#D4A843" stroke-width="4"/>
+            <ellipse cx="-260" cy="165" rx="95" ry="20" fill="#D4A843"/>
+            <text x="-260" y="135" text-anchor="middle" font-family="${FONT_SANS}" font-size="${fitFontSize(ep.scaleLeft || 'GÜVENLİK', 26, 13, 18)}" font-weight="700" fill="#FFF7E6">${leftLbl}</text>
+            <line x1="260" y1="10" x2="200" y2="160" stroke="#D4A843" stroke-width="4"/><line x1="260" y1="10" x2="320" y2="160" stroke="#D4A843" stroke-width="4"/>
+            <ellipse cx="260" cy="165" rx="95" ry="20" fill="#D4A843"/>
+            <text x="260" y="135" text-anchor="middle" font-family="${FONT_SANS}" font-size="${fitFontSize(ep.scaleRight || 'ZAFER', 26, 13, 18)}" font-weight="700" fill="#FFF7E6">${rightLbl}</text>
           </g>
         </g>
-        ${drawCharacterSVG({ x: 300, y: 1210, scale: 1.25, archetype: ep.characterArchetype || 'ottoman_young', expr: 'serious', bob: Math.sin(t*3)*4, talk: t, badge: '?' })}
+        ${drawCharacterSVG({ x: 300, y: 1110, scale: 1.12, archetype: ep.characterArchetype || 'ottoman_young', expr: 'serious', bob: Math.sin(t*3)*4, talk: t, badge: '?' })}
       </svg>`;
     }
   }
@@ -991,44 +1002,44 @@ window.renderEpisodeFrame = function(ep, sceneIndex, t, duration, words, speechD
     const sH = spring(t, 0.08, 0.38), sStamp = spring(t, 0.85, 0.38);
     svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920">
       <g transform="translate(540, 380) scale(${sH})">
-        <text x="0" y="0" text-anchor="middle" font-family="Georgia,serif" font-size="84" font-weight="700" fill="#E3B84F" letter-spacing="6">SONUÇ</text>
+        <text x="0" y="0" text-anchor="middle" font-family="${FONT_SERIF}" font-size="84" font-weight="700" fill="#E3B84F" letter-spacing="6">SONUÇ</text>
         <line x1="-220" y1="30" x2="220" y2="30" stroke="#D4A843" stroke-width="4"/>
       </g>
-      <g transform="translate(540, 820) scale(${sStamp}) rotate(-4)">
-        <rect x="-365" y="-76" width="730" height="152" rx="14" fill="#1E7A44" stroke="#FFFDF7" stroke-width="6"/>
-        <text x="0" y="24" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="56" font-weight="700" fill="#FFFDF7" letter-spacing="4">${esc(ep.revealStamp || 'TARİH DEĞİŞTİ ✓')}</text>
+      <g transform="translate(490, 810) scale(${sStamp}) rotate(-4)">
+        <rect x="-355" y="-76" width="710" height="152" rx="14" fill="#1E7A44" stroke="#FFFDF7" stroke-width="6"/>
+        <text x="0" y="22" text-anchor="middle" font-family="${FONT_SANS}" font-size="${fitFontSize(ep.revealStamp || 'TARİH DEĞİŞTİ ✓', 52, 16, 30)}" font-weight="700" fill="#FFFDF7" letter-spacing="3">${esc(ep.revealStamp || 'TARİH DEĞİŞTİ ✓')}</text>
       </g>
     </svg>`;
   }
 
-  // 12. INTERACTIVE CTA (v14) — Zero-Friction "1 Mİ, 2 Mİ?" over Dimmed Cinematic Backdrop
+  // 12. INTERACTIVE CTA (v15 Safe-Zone) — Zero-Friction "1 Mİ, 2 Mİ?" over Dimmed Cinematic Backdrop
   else {
     const sT = spring(t, 0.04, 0.34), sA = spring(t, 0.22, 0.34), sB = spring(t, 0.55, 0.34), sC = spring(t, 0.88, 0.32);
     const pillPulse = 1 + Math.sin(t * 7.5) * 0.025;
     const bgCta = (Array.isArray(ep.aiImages) && ep.aiImages[0]) || (ep.historicalImage && ep.historicalImage.startsWith('data:image/') ? ep.historicalImage : null);
     svg = `<svg width="1080" height="1920" viewBox="0 0 1080 1920">
       ${bgCta ? `<image href="${bgCta}" x="0" y="0" width="1080" height="1920" preserveAspectRatio="xMidYMid slice" opacity="0.24" style="filter: blur(4px) brightness(0.75);"/>` : ''}
-      <g transform="translate(540, 340) scale(${sT})">
-        <text x="0" y="0" text-anchor="middle" font-family="Georgia,serif" font-size="88" font-weight="700" fill="#E3B84F" letter-spacing="4">1 Mİ, 2 Mİ?</text>
-        <line x1="-220" y1="36" x2="220" y2="36" stroke="#D4A843" stroke-width="5" opacity="0.75"/>
+      <g transform="translate(480, 305) scale(${sT})">
+        <text x="0" y="0" text-anchor="middle" font-family="${FONT_SERIF}" font-size="82" font-weight="700" fill="#E3B84F" letter-spacing="4">1 Mİ, 2 Mİ?</text>
+        <line x1="-210" y1="32" x2="210" y2="32" stroke="#D4A843" stroke-width="5" opacity="0.75"/>
       </g>
-      <g transform="translate(540, 620) scale(${sA})">
-        <rect x="-410" y="-85" width="820" height="170" rx="18" fill="#D4A843" stroke="#FFF7E6" stroke-width="5"/>
-        <circle cx="-310" cy="0" r="50" fill="#1F160E"/>
-        <text x="-310" y="21" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="60" font-weight="700" fill="#E3B84F">1</text>
-        <text x="-220" y="-8" font-family="Bahnschrift,sans-serif" font-size="44" font-weight="700" fill="#1F160E">${esc(ep.optionATitle)}</text>
-        <text x="-220" y="42" font-family="Georgia,serif" font-size="28" fill="rgba(31,22,14,0.82)">${esc(ep.optionASub)}</text>
+      <g transform="translate(480, 545) scale(${sA})">
+        <rect x="-385" y="-80" width="770" height="160" rx="18" fill="#D4A843" stroke="#FFF7E6" stroke-width="5"/>
+        <circle cx="-295" cy="0" r="46" fill="#1F160E"/>
+        <text x="-295" y="19" text-anchor="middle" font-family="${FONT_SANS}" font-size="54" font-weight="700" fill="#E3B84F">1</text>
+        <text x="-215" y="-8" font-family="${FONT_SANS}" font-size="${fitFontSize(ep.optionATitle, 40, 20, 26)}" font-weight="700" fill="#1F160E">${esc(ep.optionATitle)}</text>
+        <text x="-215" y="38" font-family="${FONT_SERIF}" font-size="${fitFontSize(ep.optionASub, 26, 32, 19)}" fill="rgba(31,22,14,0.84)">${esc(ep.optionASub)}</text>
       </g>
-      <g transform="translate(540, 860) scale(${sB})">
-        <rect x="-410" y="-85" width="820" height="170" rx="18" fill="#A62C22" stroke="#FFF7E6" stroke-width="5"/>
-        <circle cx="-310" cy="0" r="50" fill="#FFF7E6"/>
-        <text x="-310" y="21" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="60" font-weight="700" fill="#A62C22">2</text>
-        <text x="-220" y="-8" font-family="Bahnschrift,sans-serif" font-size="44" font-weight="700" fill="#FFF7E6">${esc(ep.optionBTitle)}</text>
-        <text x="-220" y="42" font-family="Georgia,serif" font-size="28" fill="rgba(255,247,230,0.85)">${esc(ep.optionBSub)}</text>
+      <g transform="translate(480, 765) scale(${sB})">
+        <rect x="-385" y="-80" width="770" height="160" rx="18" fill="#A62C22" stroke="#FFF7E6" stroke-width="5"/>
+        <circle cx="-295" cy="0" r="46" fill="#FFF7E6"/>
+        <text x="-295" y="19" text-anchor="middle" font-family="${FONT_SANS}" font-size="54" font-weight="700" fill="#A62C22">2</text>
+        <text x="-215" y="-8" font-family="${FONT_SANS}" font-size="${fitFontSize(ep.optionBTitle, 40, 20, 26)}" font-weight="700" fill="#FFF7E6">${esc(ep.optionBTitle)}</text>
+        <text x="-215" y="38" font-family="${FONT_SERIF}" font-size="${fitFontSize(ep.optionBSub, 26, 32, 19)}" fill="rgba(255,247,230,0.86)">${esc(ep.optionBSub)}</text>
       </g>
-      <g transform="translate(540, 1110) scale(${(sC * pillPulse).toFixed(4)})">
-        <rect x="-395" y="-46" width="790" height="92" rx="46" fill="#171009" stroke="#FFD95A" stroke-width="5"/>
-        <text x="0" y="14" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-size="36" font-weight="700" fill="#FFD95A" letter-spacing="2">SADECE 1 VEYA 2 — YORUMA YAZ!</text>
+      <g transform="translate(480, 1005) scale(${(sC * pillPulse).toFixed(4)})">
+        <rect x="-385" y="-44" width="770" height="88" rx="44" fill="#171009" stroke="#FFD95A" stroke-width="5"/>
+        <text x="0" y="13" text-anchor="middle" font-family="${FONT_SANS}" font-size="33" font-weight="700" fill="#FFD95A" letter-spacing="1.5">SADECE 1 VEYA 2 — YORUMA YAZ!</text>
       </g>
     </svg>`;
   }
