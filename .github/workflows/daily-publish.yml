@@ -1,9 +1,8 @@
-name: tarih.exe Cloud Auto-Publish (12:17 & 19:17 TSİ — 2 Video/Gün)
+name: tarih.exe Cloud Auto-Publish (19:17 TSİ — 1 Video/Gün)
 
 on:
   schedule:
-    # 12:17 TSİ (09:17 UTC) + 19:17 TSİ (16:17 UTC) — Arada 7 saat güvenli boşlukla günde 2 prime-time yayın
-    - cron: '17 9 * * *'
+    # 19:17 TSİ (16:17 UTC) — Günde 1 prime-time yayın (A-tier konuları koruyarak 1K tavanını kırmak için)
     - cron: '17 16 * * *'
   workflow_dispatch:
     inputs:
@@ -11,6 +10,10 @@ on:
         description: 'Özel konu (boş bırakırsan kuyruktan sıradaki otomatik seçilir)'
         required: false
         default: ''
+
+concurrency:
+  group: daily-publish
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -51,9 +54,10 @@ jobs:
           TELEGRAM_OWNER_ID: ${{ secrets.TELEGRAM_OWNER_ID }}
           CHROME_PATH: /usr/bin/google-chrome
           NODE_OPTIONS: --dns-result-order=ipv4first
+          MANUAL_TOPIC: ${{ github.event.inputs.topic }}
         run: |
-          if [ -n "${{ github.event.inputs.topic }}" ]; then
-            node render/auto-daily.mjs "${{ github.event.inputs.topic }}"
+          if [ -n "$MANUAL_TOPIC" ]; then
+            node render/auto-daily.mjs "$MANUAL_TOPIC"
           else
             node render/auto-daily.mjs
           fi
